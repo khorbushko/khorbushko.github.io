@@ -28,6 +28,18 @@ img {
 
 <table>
 
+
+
+	<tr>
+		<td style="width:50%">
+			<a href="https://github.com/khorbushko/Yomori"><img src="{{site.baseurl}}/myApps/yomori.png" alt="A calm, modern manga reader for iPhone – discover new series, read in book or vertical mode, keep a library and take chapters offline." style="width:300px;height:180px;padding:10px"></a>
+		</td>
+			
+		<td>
+			A calm, modern manga reader for iPhone – discover new series, read in book or vertical mode, keep a library and take chapters offline.
+		</td>
+	</tr>
+
 	<tr>
 		<td style="width:50%">
 			<a href="https://github.com/khorbushko/DevForge"><img src="{{site.baseurl}}/myApps/DevForge.png" alt="A collection of lightweight developer utilities" style="width:300px;height:180px;padding:10px"></a>
