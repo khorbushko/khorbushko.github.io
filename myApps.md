@@ -32,7 +32,7 @@ img {
 
 	<tr>
 		<td style="width:50%">
-			<a href="https://github.com/khorbushko/Yomori"><img src="{{site.baseurl}}/myApps/yomori.png" alt="A calm, modern manga reader for iPhone – discover new series, read in book or vertical mode, keep a library and take chapters offline." style="width:300px;height:180px;padding:10px"></a>
+			<a href="https://yomoriapp.github.io"><img src="{{site.baseurl}}/myApps/yomori.png" alt="A calm, modern manga reader for iPhone – discover new series, read in book or vertical mode, keep a library and take chapters offline." style="width:300px;height:180px;padding:10px"></a>
 		</td>
 			
 		<td>
