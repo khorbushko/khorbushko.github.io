@@ -168,7 +168,7 @@ On every tick we should update progress and selected page:
 
 Our view with progress indicator will listen to changes from the progress propagator and user interaction. We can use `@Binding` here to make propagation between all 3 components even more easier (here is an example of the power of `SwiftUI` and `Combine`).
 
-> I wrote an article about [`Binding`]({ % post_url 2021-08-01-bindingWrapper }) if u want to know more.
+> I wrote an article about [`Binding`]({% post_url 2021-08-01-bindingWrapper %}) if u want to know more.
 
 ## result
 
@@ -356,5 +356,5 @@ Here is the result:
 * [Divide and conquer](https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm)
 * [TCA architecture](https://github.com/pointfreeco/swift-composable-architecture)
 * [`RunLoop`]({% post_url 2020-11-29-runloop-in-depth %})
-* [`Binding`]({ % post_url 2021-08-01-bindingWrapper }) 
+* [`Binding`]({% post_url 2021-08-01-bindingWrapper %}) 
 * [Swift UI animations]({% post_url 2020-12-23-swiftUI-animation %}) 

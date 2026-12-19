@@ -46,7 +46,7 @@ There are many ways to get the contents of the eMMC to save and reuse. I selecte
 <br>
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2024-03-18-Beaglebone Blue - duplicate and distribute/ run-option1-complete.png">
+<a href="{{site.baseurl}}/assets/posts/images/2024-03-18-Beaglebone Blue - duplicate and distribute/run-option1-complete.png">
 <img src="{{site.baseurl}}/assets/posts/images/2024-03-18-Beaglebone Blue - duplicate and distribute/run-option1-complete.png" alt="run-option1" width="500"/>
 </a>
 </div>

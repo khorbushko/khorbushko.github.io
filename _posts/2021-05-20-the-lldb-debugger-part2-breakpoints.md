@@ -125,7 +125,7 @@ in output for the command above u can see 3 components:
 
 In Obj-C, the symbol is just a method declaration with a sign `-` for instance method or `+` for type methods. One more example: `[UILabel setText:]` or `-[UIImage setImage:]`. 
 
-It's good to mention, that there are few special symbols for `UIKit` (similar exists for `AppKit`. Check [this article]({ url_post 2021-02-01-make-xCode-great-again#debug-hints }), where I cover few of the most useful as for me.
+It's good to mention, that there are few special symbols for `UIKit` (similar exists for `AppKit`. Check [this article]({% post_url 2021-02-01-make-xCode-great-again %}#debug-hints), where I cover few of the most useful as for me.
 
 By the way, we can check where these symbols declared within `image lookup`:
 

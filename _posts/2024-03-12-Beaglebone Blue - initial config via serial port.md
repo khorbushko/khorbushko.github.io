@@ -118,7 +118,7 @@ BeagleBoard.org Debian Buster IoT Image 2020-04-06
 debian@beaglebone:
 ```
 
-> If u have some issues - visit [official](beagleboard.org) site for more details. Also check other ways to connect, as described in [this post](https://www.fis.gatech.edu/how-to-connect-to-a-bbb/).
+> If u have some issues - visit [official](https://www.beagleboard.org) site for more details. Also check other ways to connect, as described in [this post](https://www.fis.gatech.edu/how-to-connect-to-a-bbb/).
 
 ## Configuring wifi and ssh
 

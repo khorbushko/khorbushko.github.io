@@ -154,7 +154,7 @@ python3 slowloris.py pytinHyilo.com -p 80
 <br>
 <br>
 
-To be able to check the result u can use some resource for checking status of the remote source, for example [ping.pe](ping.pe):
+To be able to check the result u can use some resource for checking status of the remote source, for example [ping.pe](https://ping.pe):
 
 <div style="text-align:center">
 <a href="{{site.baseurl}}/assets/posts/images/2022-04-05-slowloris/result.png">

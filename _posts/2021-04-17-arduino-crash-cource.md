@@ -326,7 +326,7 @@ And a photo of assembled part:
 <br>
 <br>
 
-Using library for DHT11 and [one of the source in the net](toys4brain.com.ua):
+Using library for DHT11 and [one of the source in the net](https://toys4brain.com.ua):
 
 {% highlight c++ %}
 #include <Arduino.h>

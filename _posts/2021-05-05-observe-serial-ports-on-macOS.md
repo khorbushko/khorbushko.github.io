@@ -189,7 +189,7 @@ CFRunLoopAddSource(CFRunLoopGetCurrent(),
 				   CFRunLoopMode.defaultMode)
 {% endhighlight %}
 
-> If u would like to know a bit more about [`RunLoop`]({ post_url 2020-11-29-runloop-in-depth }) - read my post
+> If u would like to know a bit more about [`RunLoop`]({% post_url 2020-11-29-runloop-in-depth %}) - read my post
 
 3. use previously defined `matchingDic` for subscription to this event:
 

@@ -96,9 +96,9 @@ Assuming we starting from empty git, so we need to init `master` branch.
 <br>
 <br>
 
-At the very beggining, we should add `.gitignore` file into this branch. To generate this file we can use some service like [gitignore.io](gitignore.io).
+At the very beggining, we should add `.gitignore` file into this branch. To generate this file we can use some service like [gitignore.io](https://gitignore.io).
 
-> Check out current [file](../../.gitignore).
+> Check out current [file](https://github.com/khorbushko/khorbushko.github.io/blob/master/.gitignore).
 
 Then based on `master` we can create `develop` branch. Based on this branch we will prepare any builds and populate code into `release/` folder.
 

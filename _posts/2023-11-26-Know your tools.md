@@ -176,7 +176,7 @@ static func calculateFastestTripBetween(_ cities: [City]) -> [Graph.Edge<City>]
 
 The first one prepares a set of cities for either a train or a car. The second one - calculate the trip route.
 
-> For implementation details, check [source code]({{site.baseurl}}/assets/posts/images/2023-11-26-Know your tools/source/source.zip)
+> For implementation details, check [source code]({{site.baseurl}}/assets/posts/images/2023-11-26-Know your tools/source.zip)
 
 To implement the algorithm described above, let's move step by step. So we are starting to determine all train connections suitable for us—connections that require 1-2 steps.  
 
@@ -459,7 +459,7 @@ That's almost twice as good as before. Can we improve even more? I guess yes.
 
 I won't dive into these improvements more (at least for now) -  10 seconds is good enough for testing purposes. The most interesting part of this trip I have covered; all others can be improved infinitely.
 
-> [source code]({{site.baseurl}}/assets/posts/images/2023-11-26-Know your tools/source/source.zip)
+> [source code]({{site.baseurl}}/assets/posts/images/2023-11-26-Know your tools/source.zip)
 
 ### visualize result
 

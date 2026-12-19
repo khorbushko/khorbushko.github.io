@@ -59,8 +59,6 @@ utterances:
 #  shortname: khorbushko-blog
 #url: https://khorbushko.github.io
 
-archive_path: blog/archives/
-
 # Use the following plug-ins
 plugins:
   - jekyll-feed

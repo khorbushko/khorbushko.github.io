@@ -1,0 +1,39 @@
+---
+layout: default
+title: Archives
+permalink: /blog/archives/
+---
+{% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+
+<ul id="smart-archives-block">
+  {% for year in years %}
+    {% assign months = year.items | group_by_exp: "post", "post.date | date: '%m'" | reverse %}
+    <li>
+      <strong><a href="#archive-{{ year.name }}">{{ year.name }}</a></strong>
+      {% for month in months %}
+        <a href="#archive-{{ year.name }}-{{ month.name }}">{{ month.items.first.date | date: "%b" }}</a>
+      {% endfor %}
+    </li>
+  {% endfor %}
+</ul>
+
+<div id="smart-archives-list">
+  {% for year in years %}
+    <strong><a href="#archive-{{ year.name }}">{{ year.name }}</a></strong>
+    <br>
+    <a name="archive-{{ year.name }}"></a>
+
+    {% assign months = year.items | group_by_exp: "post", "post.date | date: '%m'" %}
+    {% for month in months %}
+      <h3 id="archive-{{ year.name }}-{{ month.name }}">
+        {{ month.items.first.date | date: "%B" }}, {{ year.name }}
+      </h3>
+
+      <ul class="archive-list">
+        {% for post in month.items %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  {% endfor %}
+</div>
