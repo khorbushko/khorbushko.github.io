@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#222">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+  </defs>
+  <rect width="760" height="300" fill="#fff"/>
+  <rect x="20" y="30" width="150" height="240" rx="18" fill="#f3f5f8" stroke="#8a94a3" stroke-width="2"/>
+  <text x="95" y="145" text-anchor="middle" font-weight="bold">Phone</text>
+  <text x="95" y="167" text-anchor="middle" fill="#666">central</text>
+  <rect x="360" y="30" width="380" height="240" rx="10" fill="#eef7f0" stroke="#5b9a6b" stroke-width="2"/>
+  <text x="380" y="57" font-weight="bold">Pico 2 W</text>
+  <text x="454" y="57" fill="#666">peripheral, "Pico BLE"</text>
+  <rect x="380" y="72" width="340" height="180" rx="8" fill="#fff" stroke="#5b9a6b"/>
+  <text x="396" y="96">Service <tspan fill="#666">B9874E0C-...</tspan></text>
+  <rect x="396" y="110" width="308" height="55" rx="6" fill="#fff6e0" stroke="#d3a53c"/>
+  <text x="410" y="133" font-weight="bold">LED <tspan font-weight="normal" fill="#666">B9874E0D-...</tspan></text>
+  <text x="410" y="153" fill="#666">read, write - 1 byte</text>
+  <rect x="396" y="180" width="308" height="55" rx="6" fill="#e6f0fb" stroke="#4d84bd"/>
+  <text x="410" y="203" font-weight="bold">Counter <tspan font-weight="normal" fill="#666">B9874E0E-...</tspan></text>
+  <text x="410" y="223" fill="#666">read, notify - 4 bytes</text>
+  <line x1="172" y1="138" x2="392" y2="138" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <text x="265" y="129" text-anchor="middle">write</text>
+  <line x1="392" y1="208" x2="174" y2="208" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <text x="265" y="199" text-anchor="middle">notify</text>
+</svg>
