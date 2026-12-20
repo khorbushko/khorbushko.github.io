@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMG Enclosure — 6-Sheet Engineering Schematic Viewer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --hairline: #cbd5e1;
+      --accent: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .sheet-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      border: 1px solid #0f172a;
+      border-radius: 6px;
+    }
+
+    .callout-pill {
+      fill: #ffffff;
+      stroke: #0f172a;
+      stroke-width: 1.25;
+    }
+
+    .callout-text {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      fill: #0f172a;
+    }
+
+    .dim-text {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: #0f172a;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .axis-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      fill: #0f172a;
+    }
+
+    .part-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      fill: #0f172a;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-frame {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .sheet-grid {
+        display: grid !important;
+        grid-template-columns: 1.55fr 1fr !important;
+        gap: 16px !important;
+        align-items: start !important;
+      }
+      .sheet-svg {
+        border: 1.5px solid #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-slate-900">
+  <!-- Top Bar -->
+  <header class="no-print sticky top-0 z-30 border-b border-slate-900 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-slate-900"></span>
+          <span class="mono text-xs font-semibold uppercase tracking-wider text-slate-600">EMG Handheld Case · OpenSCAD Spec</span>
+        </div>
+        <h1 class="truncate text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
+          6-Sheet Engineering Schematic Viewer
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Variant Toggle -->
+        <div class="inline-flex rounded-lg border border-slate-900 p-0.5 bg-slate-50" role="group" aria-label="Variant toggle">
+          <button
+            id="btnVariantA"
+            type="button"
+            onclick="setVariant('A')"
+            class="rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+          >
+            Variant A · Slim
+          </button>
+          <button
+            id="btnVariantB"
+            type="button"
+            onclick="setVariant('B')"
+            class="rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+          >
+            Variant B · Compact
+          </button>
+        </div>
+
+        <!-- Export SVG -->
+        <button
+          type="button"
+          onclick="exportCurrentSVG()"
+          class="rounded-lg border border-slate-900 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+        >
+          Export SVG
+        </button>
+
+        <!-- Print Sheet -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+        >
+          Print Sheet
+        </button>
+      </div>
+    </div>
+
+    <!-- Sheet Tabs -->
+    <nav class="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-4 pb-2.5 sm:px-6" aria-label="Sheets">
+      <button data-sheet="1" onclick="setSheet(1)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">1. Geometry & Axes</button>
+      <button data-sheet="2" onclick="setSheet(2)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">2. XY Layout (A/B)</button>
+      <button data-sheet="3" onclick="setSheet(3)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">3. Z Stack & Refs</button>
+      <button data-sheet="4" onclick="setSheet(4)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">4. Openings & Mounts</button>
+      <button data-sheet="5" onclick="setSheet(5)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">5. Parameter Index</button>
+      <button data-sheet="6" onclick="setSheet(6)" class="sheet-tab shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer">6. Button Assembly</button>
+    </nav>
+  </header>
+
+  <!-- Main Sheet Frame -->
+  <main class="print-frame mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
+    <!-- Sheet Header -->
+    <div class="mb-4 flex flex-col justify-between gap-2 border-b-2 border-slate-900 pb-3 sm:flex-row sm:items-end">
+      <div>
+        <div id="sheetSubtitle" class="mono text-xs uppercase tracking-wider text-slate-500"></div>
+        <h2 id="sheetTitle" class="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"></h2>
+      </div>
+      <div id="sheetSummaryPill" class="mono rounded-md border border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800"></div>
+    </div>
+
+    <!-- Two-column Engineering Layout -->
+    <div class="sheet-grid grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left / Center Schematic -->
+      <section class="lg:col-span-8">
+        <div id="svgContainer" class="w-full"></div>
+        <div id="sheetCaption" class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"></div>
+      </section>
+
+      <!-- Right Grouped Parameters & Notes Panel -->
+      <aside class="lg:col-span-4">
+        <div class="rounded-xl border border-slate-900 bg-white p-4">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-300 pb-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Parameters & Notes</h3>
+            <span id="panelVariantBadge" class="mono rounded border border-slate-900 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold"></span>
+          </div>
+
+          <!-- Search box (visible on Sheet 5, also handy across panels) -->
+          <div id="searchWrap" class="no-print mb-3 hidden">
+            <label for="paramSearch" class="sr-only">Filter parameters</label>
+            <input
+              id="paramSearch"
+              type="text"
+              placeholder="Filter parameters (name, group, formula)..."
+              oninput="renderSidePanel()"
+              class="w-full rounded-lg border border-slate-900 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+
+          <div id="sidePanelContent" class="space-y-4"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast / Status Message -->
+    <div id="statusToast" class="no-print fixed bottom-4 right-4 z-50 hidden rounded-lg border border-slate-900 bg-slate-950 px-4 py-2.5 text-xs font-medium text-white shadow-lg"></div>
+  </main>
+
+  <script>
+    // Exact OpenSCAD parameters & computed values (mm)
+    const BASE_PARAMS = {
+      wall: 2.0,
+      floor_t: 2.0,
+      lid_t: 2.0,
+      inner_w: 39.0,
+      corner_r: 5.0,
+      fit: 0.3,
+      screws: true,
+      strap_lugs: false,
+      bat_l: 53.0,
+      bat_w: 30.0,
+      bat_h: 10.0,
+      bat_gap: 0.5,
+      lcd_l: 52.0,
+      lcd_w: 34.5,
+      lcd_h: 4.8,
+      usb_depth: 19.1,
+      shim_btn_depth: 11.8,
+      stack_h: 21.0,
+      window_l: 39.0,
+      window_w: 31.0,
+      window_shift: 3.0,
+      usb_w: 12.5,
+      usb_h: 7.5,
+      jack_w: 11.0,
+      jack_h: 12.0,
+      sensor_w: 37.6,
+      sensor_l: 35.9,
+      sensor_h: 15.0,
+      jack_up: 12.5,
+      ads_l: 27.7,
+      ads_w: 17.0,
+      ads_hole_span: 22.4,
+      ads_hole_edge: 3.0,
+      ads_peg_d: 1.9,
+      btn_size: 6.0,
+      btn_h: 5.0,
+      btn_stem_d: 6.0,
+      $fn: 48,
+      e: 0.01,
+      usb_gap: 2.2,
+      tray_t: 1.6,
+      lip_h: 2.5
+    };
+
+    function computeSpec(variant) {
+      const p = { ...BASE_PARAMS };
+      const slim = variant === 'A';
+      const lcd_x = p.usb_gap; // 2.2
+      const bay_x = slim ? lcd_x + p.lcd_l + 1.8 : 1.0; // 56.0 vs 1.0
+      const ads_x = bay_x + 0.5; // 56.5 vs 1.5
+      // Exact specification values required
+      const inner_l = slim ? 123.5 : 105.9;
+      const sensor_x = inner_l - p.sensor_l - 0.5; // 87.1 vs 69.5
+      const tray_z = p.bat_h + p.bat_gap; // 10.5
+      const sensor_z = tray_z + p.tray_t; // 12.1
+      const inner_h = slim ? 31.0 : 48.6;
+      const outer_l = inner_l + 2 * p.wall; // 127.5 vs 109.9
+      const outer_w = p.inner_w + 2 * p.wall; // 43.0
+      const outer_h = inner_h + p.floor_t + p.lid_t; // 35.0 vs 52.6
+      const lcd_back_z = inner_h - 0.3 - p.lcd_h; // 25.9 vs 43.5
+      const usb_z = inner_h - 0.3 - p.usb_depth; // 11.6 vs 29.2
+      const shim_btn_z = inner_h - 0.3 - p.shim_btn_depth; // 18.9 vs 36.5
+      const jack_z = sensor_z + p.jack_up; // 24.6
+      const screw_x = ads_x + p.ads_w / 2; // 65.0 (A)
+      const screw_y = p.inner_w / 2 - 1.9; // 17.6
+      const btn_lid_pos = [slim ? ads_x + p.ads_w / 2 + 1 : inner_l - 5, 0];
+      const btn_turn = slim ? 90 : 0;
+      const snap_x = slim ? [18, 48, 92] : [14, 48];
+      const wx = lcd_x + p.lcd_l / 2 - p.window_shift; // 25.2
+
+      return {
+        ...p,
+        variant,
+        slim,
+        lcd_x,
+        bay_x,
+        ads_x,
+        inner_l,
+        sensor_x,
+        tray_z,
+        sensor_z,
+        inner_h,
+        outer_l,
+        outer_w,
+        outer_h,
+        lcd_back_z,
+        usb_z,
+        shim_btn_z,
+        jack_z,
+        screw_x,
+        screw_y,
+        btn_lid_pos,
+        btn_turn,
+        snap_x,
+        wx
+      };
+    }
+
+    let currentSheet = 1;
+    let currentVariant = 'A';
+
+    function showToast(msg) {
+      const el = document.getElementById('statusToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function setVariant(v) {
+      currentVariant = v;
+      updateControls();
+      render();
+    }
+
+    function setSheet(n) {
+      currentSheet = n;
+      updateControls();
+      render();
+    }
+
+    function updateControls() {
+      const aBtn = document.getElementById('btnVariantA');
+      const bBtn = document.getElementById('btnVariantB');
+      if (currentVariant === 'A') {
+        aBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+        bBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 cursor-pointer';
+      } else {
+        bBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+        aBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 cursor-pointer';
+      }
+
+      document.querySelectorAll('.sheet-tab').forEach((btn) => {
+        const active = Number(btn.dataset.sheet) === currentSheet;
+        btn.className = active
+          ? 'sheet-tab shrink-0 rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer'
+          : 'sheet-tab shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-900 cursor-pointer';
+      });
+
+      document.getElementById('searchWrap').classList.toggle('hidden', currentSheet !== 5);
+      document.getElementById('panelVariantBadge').textContent =
+        currentVariant === 'A' ? 'VARIANT A · SLIM' : 'VARIANT B · COMPACT';
+    }
+
+    // SVG helper primitives
+    const SVG_DEFS = `
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f172a" />
+        </marker>
+        <marker id="axisArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+        </marker>
+        <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" />
+        </pattern>
+      </defs>
+    `;
+
+    function dimH(x1, x2, y, label, tickY1, tickY2) {
+      return `
+        <line x1="${x1}" y1="${tickY1}" x2="${x1}" y2="${y + 5}" stroke="#64748b" stroke-width="0.8" stroke-dasharray="2,2" />
+        <line x1="${x2}" y1="${tickY2}" x2="${x2}" y2="${y + 5}" stroke="#64748b" stroke-width="0.8" stroke-dasharray="2,2" />
+        <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#0f172a" stroke-width="1.25" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <text x="${(x1 + x2) / 2}" y="${y - 6}" text-anchor="middle" class="dim-text">${label}</text>
+      `;
+    }
+
+    function dimV(x, y1, y2, label, tickX1, tickX2) {
+      return `
+        <line x1="${tickX1}" y1="${y1}" x2="${x + 5}" y2="${y1}" stroke="#64748b" stroke-width="0.8" stroke-dasharray="2,2" />
+        <line x1="${tickX2}" y1="${y2}" x2="${x + 5}" y2="${y2}" stroke="#64748b" stroke-width="0.8" stroke-dasharray="2,2" />
+        <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#0f172a" stroke-width="1.25" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <text x="${x - 8}" y="${(y1 + y2) / 2 + 4}" text-anchor="end" class="dim-text">${label}</text>
+      `;
+    }
+
+    function callout(px, py, bx, by, text, align = 'start') {
+      const charW = 6.6;
+      const w = text.length * charW + 14;
+      const h = 21;
+      const rx = align === 'end' ? bx - w : align === 'middle' ? bx - w / 2 : bx;
+      const ry = by - h / 2;
+      return `
+        <line x1="${bx + (align === 'end' ? -w / 2 : align === 'middle' ? 0 : w / 2)}" y1="${by + (py < by ? -h / 2 : h / 2)}" x2="${px}" y2="${py}" stroke="#0f172a" stroke-width="1.15" marker-end="url(#arrow)" />
+        <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="5" class="callout-pill" />
+        <text x="${rx + w / 2}" y="${ry + 14.5}" text-anchor="middle" class="callout-text">${text}</text>
+      `;
+    }
+
+    // Sheet SVG Generators
+    function renderSVG(sheet, s) {
+      if (sheet === 1) {
+        const ox = 150, oy = 135, scale = 3.6;
+        const w = s.outer_l * scale;
+        const h = s.outer_w * scale;
+        const iw = s.inner_l * scale;
+        const ih = s.inner_w * scale;
+        const dx = s.wall * scale;
+        const dy = s.wall * scale;
+        const rOut = s.corner_r * scale;
+        const rIn = (s.corner_r - s.wall) * scale;
+
+        return `
+          <svg class="sheet-svg" viewBox="0 0 860 470">
+            ${SVG_DEFS}
+            <text x="24" y="30" class="axis-label">SHEET 1 · XY PLAN & COORDINATE DATUMS (VARIANT ${s.variant})</text>
+            <!-- Outer & Inner Case -->
+            <rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="${rOut}" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />
+            <rect x="${ox + dx}" y="${oy + dy}" width="${iw}" height="${ih}" rx="${rIn}" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="6,4" />
+            <text x="${ox + w / 2}" y="${oy + h / 2 + 4}" text-anchor="middle" class="part-label">INTERNAL ENCLOSURE AREA (${s.inner_l.toFixed(1)} × ${s.inner_w.toFixed(1)} mm)</text>
+
+            <!-- Centerline Y=0 -->
+            <line x1="${ox - 24}" y1="${oy + h / 2}" x2="${ox + w + 28}" y2="${oy + h / 2}" stroke="#475569" stroke-width="1" stroke-dasharray="10,4,2,4" />
+            <text x="${ox + w + 34}" y="${oy + h / 2 + 4}" class="callout-text">Y = 0</text>
+
+            <!-- X/Y/Z Axis Triad -->
+            <g transform="translate(64, 390)">
+              <line x1="0" y1="0" x2="66" y2="0" stroke="#0f172a" stroke-width="2" marker-end="url(#axisArrow)" />
+              <text x="72" y="4" class="axis-label">+X (USB→Jack)</text>
+              <line x1="0" y1="0" x2="0" y2="-66" stroke="#0f172a" stroke-width="2" marker-end="url(#axisArrow)" />
+              <text x="-6" y="-74" text-anchor="middle" class="axis-label">+Y</text>
+              <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+              <circle cx="0" cy="0" r="2.2" fill="#0f172a" />
+              <text x="-16" y="24" class="axis-label">Z ⊙ (out)</text>
+            </g>
+
+            <!-- Dimensions -->
+            ${dimH(ox, ox + w, oy + h + 46, `outer_l = ${s.outer_l.toFixed(1)} mm`, oy + h, oy + h)}
+            ${dimV(ox - 34, oy, oy + h, `outer_w = ${s.outer_w.toFixed(1)} mm`, ox, ox)}
+
+            <!-- Callouts (non-overlapping) -->
+            ${callout(ox + dx * 0.5, oy + 6, 170, 74, `wall = ${s.wall.toFixed(1)} mm`, 'middle')}
+            ${callout(ox + w - 20, oy + 4, 470, 74, `lid_t = ${s.lid_t.toFixed(1)} mm (Z)`, 'middle')}
+            ${callout(ox + rOut * 0.35, oy + h - rOut * 0.35, 690, 74, `corner_r = ${s.corner_r.toFixed(1)} mm`, 'middle')}
+            ${callout(ox + dx + 14, oy + h - 4, 340, 428, `floor_t = ${s.floor_t.toFixed(1)} mm (Z)`, 'middle')}
+            ${callout(ox + w - dx, oy + h / 2, 695, 428, `inner_w = ${s.inner_w.toFixed(1)} mm`, 'middle')}
+          </svg>
+        `;
+      }
+
+      if (sheet === 2) {
+        const ox = 85, oy = 115, scale = 5.4;
+        const innerW = s.inner_l * scale;
+        const innerH = s.inner_w * scale;
+        const lcdX = ox + s.lcd_x * scale;
+        const lcdW = s.lcd_l * scale;
+        const bayX = ox + s.bay_x * scale;
+        const batX = ox + (s.bay_x + 0.8) * scale;
+        const batW = s.bat_l * scale;
+        const batH = s.bat_w * scale;
+        const adsX = ox + s.ads_x * scale;
+        const adsW = s.ads_w * scale;
+        const adsH = s.ads_l * scale;
+        const senX = ox + s.sensor_x * scale;
+        const senW = s.sensor_l * scale;
+        const senH = s.sensor_w * scale;
+        const btnX = ox + s.btn_lid_pos[0] * scale;
+        const btnY = oy + innerH / 2;
+
+        return `
+          <svg class="sheet-svg" viewBox="0 0 860 470">
+            ${SVG_DEFS}
+            <text x="24" y="30" class="axis-label">SHEET 2 · XY COMPONENT LAYOUT — VARIANT ${s.variant} (${s.slim ? 'SLIM' : 'COMPACT'})</text>
+
+            <!-- Inner Case -->
+            <rect x="${ox}" y="${oy}" width="${innerW}" height="${innerH}" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+            <line x1="${ox - 16}" y1="${oy + innerH / 2}" x2="${ox + innerW + 16}" y2="${oy + innerH / 2}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,4" />
+
+            <!-- LCD -->
+            <rect x="${lcdX}" y="${oy + (innerH - s.lcd_w * scale) / 2}" width="${lcdW}" height="${s.lcd_w * scale}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6" />
+            <text x="${lcdX + lcdW / 2}" y="${oy + innerH / 2 - 4}" text-anchor="middle" class="part-label">LCD + SHIM + PICO</text>
+            <text x="${lcdX + lcdW / 2}" y="${oy + innerH / 2 + 12}" text-anchor="middle" class="callout-text">${s.lcd_l.toFixed(1)} × ${s.lcd_w.toFixed(1)}</text>
+
+            <!-- Battery (dashed if overlapped in Slim) -->
+            <rect x="${batX}" y="${oy + (innerH - batH) / 2}" width="${batW}" height="${batH}" fill="#f1f5f9" fill-opacity="${s.slim ? '0.45' : '0.85'}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="${s.slim ? '5,3' : 'none'}" />
+            <text x="${batX + batW * 0.55}" y="${oy + innerH - 18}" text-anchor="middle" class="callout-text">BATTERY (${s.bat_l}×${s.bat_w})</text>
+
+            <!-- ADS1115 -->
+            <rect x="${adsX}" y="${oy + (innerH - adsH) / 2}" width="${adsW}" height="${adsH}" fill="#dbeafe" fill-opacity="0.7" stroke="#0f172a" stroke-width="1.6" />
+            <text x="${adsX + adsW / 2}" y="${oy + 38}" text-anchor="middle" class="callout-text">ADS1115</text>
+
+            <!-- Sensor -->
+            <rect x="${senX}" y="${oy + (innerH - senH) / 2}" width="${senW}" height="${senH}" rx="20" fill="#fee2e2" fill-opacity="0.65" stroke="#0f172a" stroke-width="1.8" />
+            <text x="${senX + senW / 2}" y="${oy + innerH / 2 + 4}" text-anchor="middle" class="part-label">SENSOR</text>
+
+            <!-- User button marker -->
+            <circle cx="${btnX}" cy="${btnY}" r="11" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+            <circle cx="${btnX}" cy="${btnY}" r="3.5" fill="#0f172a" />
+
+            <!-- Snap clips -->
+            ${s.snap_x.map(sx => {
+              const px = ox + sx * scale;
+              return `<rect x="${px - 8}" y="${oy - 5}" width="16" height="5" fill="#0f172a" /><rect x="${px - 8}" y="${oy + innerH}" width="16" height="5" fill="#0f172a" />`;
+            }).join('')}
+
+            <!-- Screw bosses (Variant A) -->
+            ${s.slim && s.screws ? `
+              <circle cx="${ox + s.screw_x * scale}" cy="${oy + 12}" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+              <circle cx="${ox + s.screw_x * scale}" cy="${oy + innerH - 12}" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+            ` : ''}
+
+            <!-- Dimensions & Callouts -->
+            ${dimH(ox, ox + innerW, oy + innerH + 46, `inner_l = ${s.inner_l.toFixed(1)} mm`, oy + innerH, oy + innerH)}
+            ${callout(btnX, btnY - 12, Math.min(btnX + 35, 670), 68, `BTN (${s.btn_lid_pos[0].toFixed(1)}, 0) rot ${s.btn_turn}°`, 'middle')}
+            ${callout(bayX, oy + 4, 240, 68, `bay_x = ${s.bay_x.toFixed(1)} mm`, 'middle')}
+          </svg>
+        `;
+      }
+
+      if (sheet === 3) {
+        const ox = 150, baseY = 385, scale = 5.6;
+        const innerL = s.inner_l * scale;
+        const innerH = s.inner_h * scale;
+        const floorT = s.floor_t * scale;
+        const lidT = s.lid_t * scale;
+        const trayZ = s.tray_z * scale;
+        const trayT = s.tray_t * scale;
+        const sensorZ = s.sensor_z * scale;
+        const sensorH = s.sensor_h * scale;
+        const jackZ = s.jack_z * scale;
+        const usbZ = s.usb_z * scale;
+        const lcdBackZ = s.lcd_back_z * scale;
+        const topZ = (s.inner_h - 0.3) * scale;
+
+        const zLine = (zPx, label, color = '#475569') => `
+          <line x1="${ox - 12}" y1="${baseY - zPx}" x2="${ox + innerL + 16}" y2="${baseY - zPx}" stroke="${color}" stroke-width="0.9" stroke-dasharray="4,3" />
+          <text x="${ox + innerL + 22}" y="${baseY - zPx + 4}" class="callout-text">${label}</text>
+        `;
+
+        return `
+          <svg class="sheet-svg" viewBox="0 0 860 470">
+            ${SVG_DEFS}
+            <text x="24" y="30" class="axis-label">SHEET 3 · VERTICAL STACK & Z REFERENCES (VARIANT ${s.variant})</text>
+
+            <!-- Floor & Lid -->
+            <rect x="${ox}" y="${baseY}" width="${innerL}" height="${floorT}" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.8" />
+            <rect x="${ox}" y="${baseY - innerH - lidT}" width="${innerL}" height="${lidT}" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.8" />
+            <!-- Side walls -->
+            <rect x="${ox - 10}" y="${baseY - innerH - lidT}" width="10" height="${innerH + floorT + lidT}" fill="#0f172a" />
+            <rect x="${ox + innerL}" y="${baseY - innerH - lidT}" width="10" height="${innerH + floorT + lidT}" fill="#0f172a" />
+
+            <!-- Battery -->
+            <rect x="${ox + s.bay_x * scale}" y="${baseY - s.bat_h * scale}" width="${Math.min(s.bat_l * scale, innerL * 0.45)}" height="${s.bat_h * scale}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4" />
+            <!-- Tray -->
+            <rect x="${ox + s.bay_x * scale}" y="${baseY - trayZ - trayT}" width="${innerL - s.bay_x * scale}" height="${trayT}" fill="#0f172a" />
+            <!-- Sensor -->
+            <rect x="${ox + s.sensor_x * scale}" y="${baseY - sensorZ - sensorH}" width="${s.sensor_l * scale}" height="${sensorH}" fill="#fee2e2" stroke="#0f172a" stroke-width="1.5" />
+            <!-- LCD Stack -->
+            <rect x="${ox + s.lcd_x * scale}" y="${baseY - topZ}" width="${s.lcd_l * scale}" height="${topZ - lcdBackZ}" fill="#dbeafe" stroke="#0f172a" stroke-width="1.5" />
+
+            <!-- Jack & USB markers -->
+            <circle cx="${ox + innerL + 4}" cy="${baseY - jackZ}" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+            <circle cx="${ox - 4}" cy="${baseY - usbZ}" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+
+            <!-- Z Reference Lines -->
+            ${zLine(innerH + lidT, `outer_h = ${s.outer_h.toFixed(1)}`, '#0f172a')}
+            ${zLine(innerH, `inner_h = ${s.inner_h.toFixed(1)}`, '#0f172a')}
+            ${zLine(jackZ, `jack_z = ${s.jack_z.toFixed(1)}`)}
+            ${zLine(trayZ, `tray_z = ${s.tray_z.toFixed(1)}`)}
+            ${zLine(0, 'Z = 0 (floor)', '#0f172a')}
+
+            ${dimV(ox - 42, baseY - innerH, baseY, `inner_h ${s.inner_h.toFixed(1)}`, ox - 10, ox - 10)}
+            <text x="${ox + innerL / 2}" y="${baseY + 34}" text-anchor="middle" class="dim-text">USB (x=0)  ←  Z-Stack Cross Section  →  3.5mm Jack (x=inner_l)</text>
+          </svg>
+        `;
+      }
+
+      if (sheet === 4) {
+        const ox = 120, oy = 120, scale = 5.0;
+        const w = s.inner_l * scale;
+        const h = s.inner_w * scale;
+        const wx = ox + (s.wx - s.window_l / 2) * scale;
+        const wy = oy + (s.inner_w - s.window_w) / 2 * scale;
+        const bx = ox + s.btn_lid_pos[0] * scale;
+        const by = oy + h / 2;
+
+        return `
+          <svg class="sheet-svg" viewBox="0 0 860 470">
+            ${SVG_DEFS}
+            <text x="24" y="30" class="axis-label">SHEET 4 · OPENINGS, MOUNTING FEATURES & BUTTON LOCATION (VARIANT ${s.variant})</text>
+
+            <!-- Lid Plan -->
+            <rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4" />
+            <!-- Display Window -->
+            <rect x="${wx}" y="${wy}" width="${s.window_l * scale}" height="${s.window_w * scale}" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+            <text x="${wx + (s.window_l * scale) / 2}" y="${oy + h / 2 + 4}" text-anchor="middle" class="part-label">WINDOW ${s.window_l}×${s.window_w}</text>
+
+            <!-- Button Bore -->
+            <circle cx="${bx}" cy="${by}" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+            <text x="${bx}" y="${by + 4}" text-anchor="middle" class="callout-text">Ø6.5</text>
+
+            <!-- USB Port (Left) -->
+            <rect x="${ox - 12}" y="${oy + h / 2 - s.usb_w * scale * 0.35}" width="12" height="${s.usb_w * scale * 0.7}" fill="#0f172a" />
+            <!-- Jack Port (Right) -->
+            <rect x="${ox + w}" y="${oy + h / 2 - s.jack_w * scale * 0.45}" width="12" height="${s.jack_w * scale * 0.9}" rx="4" fill="#0f172a" />
+
+            <!-- Screw Bosses -->
+            ${s.slim && s.screws ? `
+              <circle cx="${ox + s.screw_x * scale}" cy="${oy + 14}" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+              <circle cx="${ox + s.screw_x * scale}" cy="${oy + h - 14}" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+            ` : ''}
+
+            ${callout(ox - 12, oy + h / 2 - 12, 130, 72, `USB ${s.usb_w}×${s.usb_h}`, 'middle')}
+            ${callout(bx, by - 13, 560, 72, `Button bore Ø${(s.btn_stem_d + 0.5).toFixed(1)}`, 'middle')}
+            ${callout(ox + w + 12, oy + h / 2, 745, 72, `Jack ${s.jack_w}×${s.jack_h}`, 'middle')}
+            ${callout(ox + s.snap_x[1] * scale, oy, 360, 418, `Snap clips @ [${s.snap_x.join(', ')}]`, 'middle')}
+          </svg>
+        `;
+      }
+
+      if (sheet === 5) {
+        const groups = [
+          { label: 'Case & Fit', count: 8, y: 95 },
+          { label: 'Battery', count: 4, y: 155 },
+          { label: 'Screen / Stack', count: 9, y: 215 },
+          { label: 'Openings & Sensor', count: 8, y: 275 },
+          { label: 'ADS1115 & Button', count: 8, y: 335 },
+          { label: 'Hidden & Derived', count: 16, y: 395 }
+        ];
+        return `
+          <svg class="sheet-svg" viewBox="0 0 860 470">
+            ${SVG_DEFS}
+            <text x="24" y="30" class="axis-label">SHEET 5 · PARAMETER ARCHITECTURE MAP (VARIANT ${s.variant})</text>
+            ${groups.map(g => `
+              <rect x="60" y="${g.y - 22}" width="240" height="38" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6" />
+              <text x="76" y="${g.y + 2}" class="part-label">${g.label}</text>
+              <line x1="300" y1="${g.y - 3}" x2="370" y2="${g.y - 3}" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arrow)" />
+              <rect x="374" y="${g.y - 22}" width="${g.count * 22 + 70}" height="38" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+              <text x="390" y="${g.y + 2}" class="callout-text">${g.count} parameters mapped in index</text>
+            `).join('')}
+            <text x="60" y="446" class="callout-text">Use the right-hand filter box to search names, defaults, or formulas.</text>
+          </svg>
+        `;
+      }
+
+      // Sheet 6: Button Assembly
+      return `
+        <svg class="sheet-svg" viewBox="0 0 860 470">
+          ${SVG_DEFS}
+          <text x="24" y="30" class="axis-label">SHEET 6 · BUTTON ASSEMBLY SECTION (VARIANT ${s.variant} · ROT ${s.btn_turn}°)</text>
+
+          <!-- Lid Section -->
+          <rect x="140" y="110" width="540" height="34" fill="url(#hatch)" stroke="#0f172a" stroke-width="2.2" />
+          <rect x="380" y="106" width="60" height="42" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+          <text x="695" y="131" class="callout-text">Lid (t = ${s.lid_t.toFixed(1)} mm)</text>
+
+          <!-- Button Cap -->
+          <rect x="386" y="72" width="48" height="72" rx="4" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
+          <rect x="355" y="144" width="110" height="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+          <text x="695" y="98" class="callout-text">Cap stem Ø${s.btn_stem_d.toFixed(1)} (hole Ø${(s.btn_stem_d + 0.5).toFixed(1)})</text>
+
+          <!-- Retaining Rails + Hooks -->
+          <rect x="315" y="144" width="24" height="128" fill="#0f172a" />
+          <rect x="481" y="144" width="24" height="128" fill="#0f172a" />
+          <polygon points="339,244 356,256 339,268" fill="#0f172a" />
+          <polygon points="481,244 464,256 481,268" fill="#0f172a" />
+          <text x="695" y="256" class="callout-text">Retaining hooks (snap-in)</text>
+
+          <!-- 6x6 Tactile Switch -->
+          <rect x="360" y="182" width="100" height="68" rx="3" fill="#dbeafe" stroke="#0f172a" stroke-width="2" />
+          <rect x="392" y="156" width="36" height="26" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+          <text x="410" y="220" text-anchor="middle" class="part-label">6×6 SWITCH</text>
+
+          <!-- Travel Dimension -->
+          ${dimV(265, 144, 256, `depth ${(1.2 + s.btn_h + 0.2).toFixed(1)}`, 315, 339)}
+        </svg>
+      `;
+    }
+
+    function getParamGroups(s) {
+      return [
+        {
+          group: 'Case & Fit',
+          items: [
+            ['variant', s.variant, s.slim ? 'Slim (sensor beside screen)' : 'Compact (sensor under screen)'],
+            ['wall / floor_t / lid_t', `${s.wall} / ${s.floor_t} / ${s.lid_t} mm`, 'Shell thicknesses'],
+            ['inner_w / corner_r', `${s.inner_w} / ${s.corner_r} mm`, 'Inner width & outer radius'],
+            ['fit / screws / strap_lugs', `${s.fit} / ${s.screws} / ${s.strap_lugs}`, 'Clearance & hardware flags']
+          ]
+        },
+        {
+          group: 'Derived Envelope',
+          items: [
+            ['inner_l × inner_w × inner_h', `${s.inner_l.toFixed(1)} × ${s.inner_w.toFixed(1)} × ${s.inner_h.toFixed(1)} mm`, 'Internal cavity'],
+            ['outer_l × outer_w × outer_h', `${s.outer_l.toFixed(1)} × ${s.outer_w.toFixed(1)} × ${s.outer_h.toFixed(1)} mm`, 'Exterior envelope'],
+            ['bay_x / ads_x / sensor_x', `${s.bay_x.toFixed(1)} / ${s.ads_x.toFixed(1)} / ${s.sensor_x.toFixed(1)} mm`, 'XY datum offsets'],
+            ['tray_z / sensor_z / jack_z', `${s.tray_z.toFixed(1)} / ${s.sensor_z.toFixed(1)} / ${s.jack_z.toFixed(1)} mm`, 'Z datum offsets']
+          ]
+        },
+        {
+          group: 'Hidden & Stack',
+          items: [
+            ['$fn / e / usb_gap / tray_t', `${s.$fn} / ${s.e} / ${s.usb_gap} / ${s.tray_t}`, 'Tessellation & tray'],
+            ['lcd_back_z / usb_z / shim_btn_z', `${s.lcd_back_z.toFixed(1)} / ${s.usb_z.toFixed(1)} / ${s.shim_btn_z.toFixed(1)} mm`, 'Stack Z references'],
+            ['btn_lid_pos / btn_turn', `[${s.btn_lid_pos[0].toFixed(1)}, ${s.btn_lid_pos[1]}] / ${s.btn_turn}°`, 'Button placement'],
+            ['snap_x / lip_h', `[${s.snap_x.join(', ')}] / ${s.lip_h} mm`, 'Snap-fit stations']
+          ]
+        }
+      ];
+    }
+
+    function renderSidePanel() {
+      const s = computeSpec(currentVariant);
+      const q = (document.getElementById('paramSearch')?.value || '').trim().toLowerCase();
+      const container = document.getElementById('sidePanelContent');
+
+      const sheetNotes = {
+        1: 'X=0 is the inner USB wall; Y=0 is the centerline; Z=0 is the inner floor. Outer dimensions include 2×wall, floor_t, and lid_t.',
+        2: s.slim
+          ? 'Variant A places the tray beside the LCD (bay_x = 56.0) with a 123.5 mm inner length and 31.0 mm inner height.'
+          : 'Variant B tucks the tray under the LCD (bay_x = 1.0) with a 105.9 mm inner length and 48.6 mm inner height.',
+        3: s.slim
+          ? 'Variant A inner_h = 31.0 mm is driven by the 3.5 mm jack height (jack_z = 24.6 mm), leaving generous stack clearance.'
+          : 'Variant B inner_h = 48.6 mm stacks the sensor and LCD assembly vertically (sensor_z + sensor_h + stack_h + 0.5).',
+        4: 'USB and SHIM slots sit on x=0; the 3.5 mm jack exits at x=inner_l. Screw bosses are enabled on Variant A when screws=true.',
+        5: 'Complete grouped index combining user Customizer inputs, hidden constants, and computed Variant A/B coordinates.',
+        6: 'Install button_cap from inside the Ø6.5 mm lid bore, then snap the 6×6 switch past the retaining rail hooks.'
+      };
+
+      const groups = getParamGroups(s)
+        .map(g => ({
+          ...g,
+          items: g.items.filter(([k, v, d]) =>
+            !q || `${g.group} ${k} ${v} ${d}`.toLowerCase().includes(q)
+          )
+        }))
+        .filter(g => g.items.length > 0);
+
+      container.innerHTML = `
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+          ${sheetNotes[currentSheet]}
+        </div>
+        ${groups.map(g => `
+          <div>
+            <div class="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-900">${g.group}</div>
+            <div class="divide-y divide-slate-200 rounded-lg border border-slate-200">
+              ${g.items.map(([k, v, d]) => `
+                <div class="px-2.5 py-2">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="mono text-[11px] font-semibold text-slate-900">${k}</span>
+                    <span class="mono text-[11px] font-semibold text-slate-950">${v}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">${d}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function render() {
+      const s = computeSpec(currentVariant);
+      const titles = {
+        1: ['SHEET 01 / 06', 'Enclosure Geometry & X/Y/Z Coordinate Axes'],
+        2: ['SHEET 02 / 06', 'Component Layout in the XY Plane (Variants A & B)'],
+        3: ['SHEET 03 / 06', 'Vertical Stack & Z References'],
+        4: ['SHEET 04 / 06', 'Openings, Mounting Features & Button Location'],
+        5: ['SHEET 05 / 06', 'Complete Parameter Index (User, Hidden & Derived)'],
+        6: ['SHEET 06 / 06', 'Button Assembly: Lid Hole, Cap, Switch, Rails & Sequence']
+      };
+
+      document.getElementById('sheetSubtitle').textContent = titles[currentSheet][0];
+      document.getElementById('sheetTitle').textContent = titles[currentSheet][1];
+      document.getElementById('sheetSummaryPill').textContent =
+        `inner_l ${s.inner_l.toFixed(1)} · outer_l ${s.outer_l.toFixed(1)} · inner_h ${s.inner_h.toFixed(1)} mm`;
+
+      document.getElementById('svgContainer').innerHTML = renderSVG(currentSheet, s);
+      document.getElementById('sheetCaption').innerHTML = `
+        <span>Units: mm · Coordinate origin: X=USB wall, Y=centerline, Z=inner floor</span>
+        <span class="mono">Variant ${s.variant} (${s.slim ? 'Slim' : 'Compact'})</span>
+      `;
+      renderSidePanel();
+    }
+
+    function exportCurrentSVG() {
+      try {
+        const svg = document.querySelector('#svgContainer svg');
+        if (!svg) return;
+        const serializer = new XMLSerializer();
+        const source = serializer.serializeToString(svg);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `emg_sheet_${currentSheet}_variant_${currentVariant}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported sheet ${currentSheet} (Variant ${currentVariant}) SVG.`);
+      } catch (err) {
+        showToast('Could not export SVG.');
+      }
+    }
+
+    updateControls();
+    render();
+  </script>
+</body>
+</html>

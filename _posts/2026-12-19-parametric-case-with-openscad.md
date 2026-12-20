@@ -167,7 +167,32 @@ shim_btn_depth = 11.8;
 
 Why from the glass? Because the glass is what touches the lid. Everything else in this stack - USB, power button - hangs below it at a fixed distance.
 
-> Datasheets describe one board, but not your stack after soldering. My first values for `usb_depth`, `shim_btn_depth` and for the height of the sensor were estimated from photos. Don't repeat this - take calipers and measure them before printing.
+> Datasheets describe one board, but not your stack after soldering. My first values for `usb_depth`, `shim_btn_depth` and for the height of the sensor were estimated. Don't repeat this - take calipers 📏 and measure them before printing.
+> 
+> For simplicity I didn't put here all params - check source code for more.
+
+Before moving forward - below few schemes that together describe how each param is related in between - this information leads our math and so drawings:
+
+<iframe
+  src="{{ site.baseurl }}/assets/posts/images/2026-12-19-parametric-case-with-openscad/EMG Enclosure Schematic Viewer.html"
+  title="EMG Enclosure Schematic Viewer"
+  width="100%"
+  height="760"
+  style="border: 1px solid #d4d4d4; border-radius: 8px; padding: 4px;"
+  loading="lazy">
+</iframe>
+
+<a href="{{ site.baseurl }}/assets/posts/images/2026-12-19-parametric-case-with-openscad/EMG Enclosure Schematic Viewer.html" target="_blank" rel="noopener">
+  Open interactive EMG Enclosure Schematic Viewer
+</a>
+
+
+In complete file I aslo declare `Hidden` section - a section that holds not-customizable params, but still available to modules/geometry.
+
+> In OpenSCAD, `/* [Hidden] */` is a Customizer section comment that hides any variables declared after it from the Customizer panel
+> 
+> there is also `$fn` value - *fragment number*: sets how many straight segments/facets are used to draw a full circle, arc, cylinder, or sphere. 32 to 64 provide for us smooth shape. We use 48.
+
 
 ### Step 3 - Let the case calculate itself
 
@@ -202,10 +227,12 @@ Read it like a sentence: the battery is on the floor, the tray is above the batt
 To see the final size, print it to the console:
 
 {% highlight c++ %}
-// echo prints a value to the console, [x, y, z] is a vector
+// prints a value to the console, [x, y, z] is a vector
 // 2 * wall - because there is a wall on both sides
 echo(outer = [inner_l + 2 * wall, inner_w + 2 * wall, inner_h + floor_t + lid_t]);
 {% endhighlight %}
+
+> `echo()` - prints values, text, and expressions to the Console window (or terminal) during preview/render for debugging
 
 {% highlight console %}
 ECHO: outer = [114.9, 43, 35]
@@ -523,6 +550,13 @@ And if u cut the body in half, u can check that everything is in its place:
 <br>
 <br>
 
+In OpenSCAD, a module definition only declares a shape; it never draws anything on its own. That `if / else if / else` chain is the top-level dispatcher that actually calls the modules based on the selected part. If you deleted it, the file would still compile with no errors, but the preview window would be completely empty.
+
+So it serves two roles at once:
+
+* **Switchboard**: picks which object (or debug/fit-test view) gets rendered.
+* **Orientation/Layout**: applies print-bed flips (`body`, `lid`, `tray`) or `exploded` Z offsets (`exploded`) when needed.
+
 ## Export and print
 
 For one part: select it in the Customizer, press **F6** to render and **F7** to save the STL.
@@ -561,7 +595,7 @@ intersection() { body(); box(inner_l, inner_l + wall, -13, 13, jack_z - 10, jack
 
 It needs just a few grams of plastic. Print it, try the cable, the button and the jack, fix the parameters, and only then print the whole case.
 
-### Settings
+### Settings for 3D printing
 
 | Setting | Value |
 |---|---|
