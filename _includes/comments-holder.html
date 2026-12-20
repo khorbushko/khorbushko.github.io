@@ -8,14 +8,49 @@
   {% endif %}
 {% elsif provider == "utterances" %}
   {% assign utterances = site.utterances %}
-  {% if utterances.repo %}
-        <script src="https://utteranc.es/client.js"
-            repo="khorbushko/khorbushko.github.io"
-            issue-number={{ page.comments_id }}
-            theme={{ utterances.theme }}
-            crossorigin= "anonymous"
-            async>
-        </script>
+  {% if utterances.repo and page.comments_id %}
+    <div id="comments"></div>
+    <script>
+      (function () {
+        var ORIGIN = 'https://utteranc.es';
+        var ready = false;
+
+        function theme() {
+          return blogTheme.current() === 'dark' ? 'github-dark' : '{{ utterances.theme }}';
+        }
+
+        var script = document.createElement('script');
+        script.src = ORIGIN + '/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('repo', '{{ utterances.repo }}');
+        script.setAttribute('issue-number', '{{ page.comments_id }}');
+        script.setAttribute('theme', theme());
+        document.getElementById('comments').appendChild(script);
+
+        var applied = theme();
+
+        function sync() {
+          var frame = document.querySelector('.utterances-frame');
+          if (frame && applied !== theme()) {
+            applied = theme();
+            frame.contentWindow.postMessage({ type: 'set-theme', theme: applied }, ORIGIN);
+          }
+        }
+
+        document.addEventListener('themechange', function () {
+          if (ready) sync();
+        });
+
+        // The frame ignores theme changes sent before it has loaded; its first message marks it ready.
+        window.addEventListener('message', function (event) {
+          if (event.origin === ORIGIN) {
+            ready = true;
+            sync();
+          }
+        });
+      })();
+    </script>
   {% endif %}
 {% elsif provider == "fetch" %}
     {% include comments.html element=".post-content" github_account="khorbushko/khorbushko.github.io" require_cookie_consent="true" %}

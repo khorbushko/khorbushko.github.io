@@ -19,29 +19,29 @@ layout: default
       {%- endif -%}
       
       {%- if page.author -%}
-        • {% for author in page.author %}
+        · {% for author in page.author %}
           <span itemprop="author" itemscope itemtype="http://schema.org/Person">
             <span class="p-author h-card" itemprop="name">{{ author }}</span></span>
             {%- if forloop.last == false %}, {% endif -%}
         {% endfor %}
-      {%- endif -%}</p>
+      {%- endif %}
+      · {% include reading-time.html %}
+    </p>
 
-      {% if page.tags %}
-         {% for tag in page.tags %}
-          <a class="post-tag" href="{{ site.baseurl }}/tags/#{{ tag | slugify }}">{{ tag }}</a>
-         {% endfor %}
-      {% endif %}
-         <span style="float:right;">
-          {% include reading-time.html %}
-         </span>
-         <br>
-      </p>
+    {%- for tag in page.tags %}
+    <a class="post-tag" href="{{ site.baseurl }}/tags/#{{ tag | slugify }}">{{ tag }}</a>
+    {%- endfor %}
   </header>
 
+  {%- capture toc %}{% include toc.html html=content %}{% endcapture -%}
+  {%- if toc contains '<li' %}
+  <details class="post-toc">
+    <summary>Contents</summary>
+    {{ toc }}
+  </details>
+  {%- endif %}
+
   <div class="post-content e-content" itemprop="articleBody">
-    <br>
-    {% include toc.html html=content %}
-    <br>
     {{ content }}
   </div>
 

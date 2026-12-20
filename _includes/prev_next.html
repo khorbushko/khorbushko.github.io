@@ -1,10 +1,8 @@
-<div class="prev-next">
+<nav class="prev-next" aria-label="Other posts">
   {% if include.prev_url %}
-    <a class="half prev" href="{{ include.prev_url }}">&laquo; {{ include.prev_text }}</a>
-  {% else %}
-    <a class="half prev"></a>
+    <a class="prev" href="{{ include.prev_url }}"><span>← Previous</span>{{ include.prev_text }}</a>
   {% endif %}
   {% if include.next_url %}
-    <a class="half next" href="{{ include.next_url }}">{{ include.next_text }} &raquo;</a>
+    <a class="next" href="{{ include.next_url }}"><span>Next →</span>{{ include.next_text }}</a>
   {% endif %}
-</div>
+</nav>

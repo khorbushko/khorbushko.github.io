@@ -5,35 +5,25 @@ permalink: /blog/archives/
 ---
 {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
 
-<ul id="smart-archives-block">
+<h1 class="post-title">{{ page.title }}</h1>
+
+<nav class="archive-years" aria-label="Years">
   {% for year in years %}
-    {% assign months = year.items | group_by_exp: "post", "post.date | date: '%m'" | reverse %}
-    <li>
-      <strong><a href="#archive-{{ year.name }}">{{ year.name }}</a></strong>
-      {% for month in months %}
-        <a href="#archive-{{ year.name }}-{{ month.name }}">{{ month.items.first.date | date: "%b" }}</a>
-      {% endfor %}
-    </li>
+    <a href="#archive-{{ year.name }}">{{ year.name }}</a>
   {% endfor %}
-</ul>
+</nav>
 
-<div id="smart-archives-list">
-  {% for year in years %}
-    <strong><a href="#archive-{{ year.name }}">{{ year.name }}</a></strong>
-    <br>
-    <a name="archive-{{ year.name }}"></a>
-
+{% for year in years %}
+  <h2 class="archive-year" id="archive-{{ year.name }}">{{ year.name }}</h2>
+  <ul class="archive-list">
     {% assign months = year.items | group_by_exp: "post", "post.date | date: '%m'" %}
     {% for month in months %}
-      <h3 id="archive-{{ year.name }}-{{ month.name }}">
-        {{ month.items.first.date | date: "%B" }}, {{ year.name }}
-      </h3>
-
-      <ul class="archive-list">
-        {% for post in month.items %}
-          <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
-        {% endfor %}
-      </ul>
+      {% for post in month.items %}
+        <li{% if forloop.first %} id="archive-{{ year.name }}-{{ month.name }}"{% endif %}>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d" }}</time>
+          <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+        </li>
+      {% endfor %}
     {% endfor %}
-  {% endfor %}
-</div>
+  </ul>
+{% endfor %}

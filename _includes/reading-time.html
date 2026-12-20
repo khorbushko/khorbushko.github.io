@@ -1,5 +1,4 @@
-<span class="ert">
-    <abbr title="Estimated reading time">Estimated reading time: </abbr>
+<span title="Estimated reading time">
     {% assign words_total = page.content | replace: '<script type="math/tex">', '' | replace: '<script type="math/tex; mode=display">', '' | replace: '</script>', '' | strip_html | number_of_words %}
     {% assign words_without_code = page.content | replace: '<pre class="highlight">', '<!--' | replace: '</pre>', '-->' | replace: '<script type="math/tex">', '' | replace: '<script type="math/tex; mode=display">', '' | replace: '</script>', '' | strip_html | number_of_words %}
     {% assign words_without_math = page.content | strip_html | number_of_words %}
@@ -10,5 +9,5 @@
     {% assign words = words_without_either | plus: words_code | plus: words_math | round %}
 
     {% assign ert = words | divided_by:180 | at_least: 1 %}
-    {{ ert }} minute{% if ert != 1 %}s{% endif %}
+    {{ ert }} min read
 </span>

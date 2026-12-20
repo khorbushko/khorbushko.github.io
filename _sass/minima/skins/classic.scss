@@ -1,91 +1,109 @@
 @charset "utf-8";
 
-$brand-color:           #828282 !default;
-$brand-color-light:     lighten($brand-color, 40%) !default;
-$brand-color-dark:      darken($brand-color, 25%) !default;
+@mixin dark-theme {
+  color-scheme: dark;
 
-$site-title-color:      $brand-color-dark !default;
+  --background: #15171a;
+  --surface: #1e2125;
+  --text: #e3e6ea;
+  --muted: #9aa4b0;
+  --border: #2d3238;
+  --border-hover: #56606b;
+  --accent: #7fb0ff;
+  --shadow: 0 2px 14px rgba(255, 255, 255, 0.22);
+  --shadow-raised: 0 6px 22px rgba(255, 255, 255, 0.36);
 
-$text-color:            #111111 !default;
-$background-color:      #fdfdfd !default;
-$code-background-color: #eeeeff !default;
+  // Many post images are transparent diagrams drawn for a white page.
+  --image-backdrop: #f3f4f6;
+  --app-backdrop: #e6e8eb;
 
-$link-base-color:       #2a7ae2 !default;
-$link-visited-color:    darken($link-base-color, 15%) !default;
-$link-hover-color:      $text-color !default;
+  --code-comment: #949eaa;
+  --code-keyword: #c4a5ff;
+  --code-type: #7fd1d8;
+  --code-function: #8ab8ff;
+  --code-string: #ff9e94;
+  --code-number: #f5b27a;
+  --code-inserted: #1d3a2a;
+  --code-deleted: #452528;
 
-$border-color-01:       $brand-color-light !default;
-$border-color-02:       lighten($brand-color, 35%) !default;
-$border-color-03:       $brand-color-dark !default;
+  --moon-display: none;
+  --sun-display: block;
+}
 
-$table-text-color:      lighten($text-color, 18%) !default;
-$table-zebra-color:     lighten($brand-color, 46%) !default;
-$table-header-bg-color: lighten($brand-color, 43%) !default;
-$table-header-border:   lighten($brand-color, 37%) !default;
-$table-border-color:    $border-color-01 !default;
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --surface: #f6f7f9;
+  --text: #1b1f24;
+  --muted: #5f6873;
+  --border: #e4e7eb;
+  --border-hover: #a3abb5;
+  --accent: #2563eb;
+  --shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  --shadow-raised: 0 10px 22px rgba(0, 0, 0, 0.28);
+
+  --image-backdrop: transparent;
+  --app-backdrop: #f6f7f9;
+
+  --code-comment: #68707a;
+  --code-keyword: #7a45d6;
+  --code-type: #0b6b74;
+  --code-function: #1d4ed8;
+  --code-string: #b42318;
+  --code-number: #8f4e00;
+  --code-inserted: #dcfce7;
+  --code-deleted: #fee2e2;
+
+  --moon-display: block;
+  --sun-display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme="dark"] {
+  @include dark-theme;
+}
+
+$brand-color:           var(--muted) !default;
+$site-title-color:      var(--text) !default;
+
+$text-color:            var(--text) !default;
+$background-color:      var(--background) !default;
+$code-background-color: var(--surface) !default;
+
+$link-base-color:       var(--accent) !default;
+
+$border-color-01:       var(--border) !default;
+$border-color-03:       var(--border-hover) !default;
 
 
-// Syntax highlighting styles should be adjusted appropriately for every "skin"
+// Syntax highlighting
+// List of tokens: https://github.com/rouge-ruby/rouge/wiki/List-of-tokens
 // ----------------------------------------------------------------------------
 
 .highlight {
-  .c     { color: #998; font-style: italic } // Comment
-  .err   { color: #a61717; background-color: #e3d2d2 } // Error
-  .k     { font-weight: bold } // Keyword
-  .o     { font-weight: bold } // Operator
-  .cm    { color: #998; font-style: italic } // Comment.Multiline
-  .cp    { color: #999; font-weight: bold } // Comment.Preproc
-  .c1    { color: #998; font-style: italic } // Comment.Single
-  .cs    { color: #999; font-weight: bold; font-style: italic } // Comment.Special
-  .gd    { color: #000; background-color: #fdd } // Generic.Deleted
-  .gd .x { color: #000; background-color: #faa } // Generic.Deleted.Specific
-  .ge    { font-style: italic } // Generic.Emph
-  .gr    { color: #a00 } // Generic.Error
-  .gh    { color: #999 } // Generic.Heading
-  .gi    { color: #000; background-color: #dfd } // Generic.Inserted
-  .gi .x { color: #000; background-color: #afa } // Generic.Inserted.Specific
-  .go    { color: #888 } // Generic.Output
-  .gp    { color: #555 } // Generic.Prompt
-  .gs    { font-weight: bold } // Generic.Strong
-  .gu    { color: #aaa } // Generic.Subheading
-  .gt    { color: #a00 } // Generic.Traceback
-  .kc    { font-weight: bold } // Keyword.Constant
-  .kd    { font-weight: bold } // Keyword.Declaration
-  .kp    { font-weight: bold } // Keyword.Pseudo
-  .kr    { font-weight: bold } // Keyword.Reserved
-  .kt    { color: #458; font-weight: bold } // Keyword.Type
-  .m     { color: #099 } // Literal.Number
-  .s     { color: #d14 } // Literal.String
-  .na    { color: #008080 } // Name.Attribute
-  .nb    { color: #0086B3 } // Name.Builtin
-  .nc    { color: #458; font-weight: bold } // Name.Class
-  .no    { color: #008080 } // Name.Constant
-  .ni    { color: #800080 } // Name.Entity
-  .ne    { color: #900; font-weight: bold } // Name.Exception
-  .nf    { color: #900; font-weight: bold } // Name.Function
-  .nn    { color: #555 } // Name.Namespace
-  .nt    { color: #000080 } // Name.Tag
-  .nv    { color: #008080 } // Name.Variable
-  .ow    { font-weight: bold } // Operator.Word
-  .w     { color: #bbb } // Text.Whitespace
-  .mf    { color: #099 } // Literal.Number.Float
-  .mh    { color: #099 } // Literal.Number.Hex
-  .mi    { color: #099 } // Literal.Number.Integer
-  .mo    { color: #099 } // Literal.Number.Oct
-  .sb    { color: #d14 } // Literal.String.Backtick
-  .sc    { color: #d14 } // Literal.String.Char
-  .sd    { color: #d14 } // Literal.String.Doc
-  .s2    { color: #d14 } // Literal.String.Double
-  .se    { color: #d14 } // Literal.String.Escape
-  .sh    { color: #d14 } // Literal.String.Heredoc
-  .si    { color: #d14 } // Literal.String.Interpol
-  .sx    { color: #d14 } // Literal.String.Other
-  .sr    { color: #009926 } // Literal.String.Regex
-  .s1    { color: #d14 } // Literal.String.Single
-  .ss    { color: #990073 } // Literal.String.Symbol
-  .bp    { color: #999 } // Name.Builtin.Pseudo
-  .vc    { color: #008080 } // Name.Variable.Class
-  .vg    { color: #008080 } // Name.Variable.Global
-  .vi    { color: #008080 } // Name.Variable.Instance
-  .il    { color: #099 } // Literal.Number.Integer.Long
+  .c, .cd, .ch, .cm, .c1, .cs, .cp, .cpf { color: var(--code-comment); }
+
+  .k, .kc, .kd, .kn, .kp, .kr, .kv, .ow, .nt { color: var(--code-keyword); }
+
+  .kt, .nc, .no, .nn, .ne, .nb, .bp { color: var(--code-type); }
+
+  .nf, .fm, .na, .nd, .ni, .nl { color: var(--code-function); }
+
+  .s, .sa, .sb, .sc, .sd, .dl, .s1, .s2, .se, .sh, .si, .sx, .sr, .ss,
+  .err, .gr, .gt { color: var(--code-string); }
+
+  .m, .mb, .mf, .mh, .mi, .mo, .il, .mx { color: var(--code-number); }
+
+  .go, .gp, .gh, .gu { color: var(--code-comment); }
+
+  .gi { background-color: var(--code-inserted); }
+  .gd { background-color: var(--code-deleted); }
+  .ge { font-style: italic; }
+  .gs { font-weight: 600; }
 }

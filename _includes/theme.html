@@ -1,0 +1,44 @@
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+<script>
+  window.blogTheme = (function () {
+    var COLORS = { light: '#ffffff', dark: '#15171a' };
+    var root = document.documentElement;
+    var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function current() {
+      return root.dataset.theme || (system.matches ? 'dark' : 'light');
+    }
+
+    function force(theme) {
+      root.dataset.theme = theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+        meta.content = COLORS[theme];
+      });
+    }
+
+    function notify() {
+      document.dispatchEvent(new CustomEvent('themechange'));
+    }
+
+    // Storage access throws when the browser blocks site data.
+    try {
+      var saved = localStorage.getItem('theme');
+      if (COLORS[saved]) force(saved);
+    } catch (error) {}
+
+    if (system.addEventListener) system.addEventListener('change', notify);
+
+    return {
+      current: current,
+      toggle: function () {
+        var theme = current() === 'dark' ? 'light' : 'dark';
+        force(theme);
+        try {
+          localStorage.setItem('theme', theme);
+        } catch (error) {}
+        notify();
+      }
+    };
+  })();
+</script>

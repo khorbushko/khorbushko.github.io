@@ -1,5 +1,5 @@
 html {
-  font-size: $base-font-size;
+  font-size: 16px;
 }
 
 /**
@@ -10,7 +10,6 @@ p, blockquote, pre, hr,
 dl, dd, ol, ul, figure {
   margin: 0;
   padding: 0;
-
 }
 
 
@@ -23,15 +22,36 @@ body {
   color: $text-color;
   background-color: $background-color;
   -webkit-text-size-adjust: 100%;
-  -webkit-font-feature-settings: "kern" 1;
-     -moz-font-feature-settings: "kern" 1;
-       -o-font-feature-settings: "kern" 1;
-          font-feature-settings: "kern" 1;
+  text-size-adjust: 100%;
   font-kerning: normal;
   display: flex;
   min-height: 100vh;
   flex-direction: column;
   overflow-wrap: break-word;
+}
+
+:focus-visible {
+  outline: 2px solid $link-base-color;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+a,
+button {
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button {
+    transition: none;
+  }
+}
+
+// Embedded comments and ads are light-scheme documents: a different scheme here
+// makes browsers paint an opaque white box behind them in the dark theme.
+iframe {
+  color-scheme: light;
 }
 
 
@@ -41,21 +61,19 @@ body {
  */
 h1, h2, h3, h4, h5, h6,
 p, blockquote, pre,
-ul, ol, dl, figure,
-%vertical-rhythm {
-  margin-bottom: $spacing-unit / 2;
+ul, ol, dl, figure {
+  margin-bottom: 18px;
 }
 
 hr {
   margin-top: $spacing-unit;
   margin-bottom: $spacing-unit;
+  border: 0;
+  border-top: 1px solid $border-color-01;
 }
 
-/**
- * `main` element
- */
 main {
-  display: block; /* Default value of `display` of `main` element is 'inline' in IE 11. */
+  display: block;
 }
 
 
@@ -68,16 +86,12 @@ img {
   vertical-align: middle;
 }
 
-
-
-/**
- * Figures
- */
 figure > img {
   display: block;
 }
 
 figcaption {
+  color: $brand-color;
   font-size: $small-font-size;
 }
 
@@ -87,7 +101,7 @@ figcaption {
  * Lists
  */
 ul, ol {
-  margin-left: $spacing-unit;
+  margin-left: 26px;
 }
 
 li {
@@ -103,7 +117,9 @@ li {
  * Headings
  */
 h1, h2, h3, h4, h5, h6 {
-  font-weight: $base-font-weight;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 
 
@@ -114,22 +130,10 @@ h1, h2, h3, h4, h5, h6 {
 a {
   color: $link-base-color;
   text-decoration: none;
-
-  &:visited {
-    color: $link-visited-color;
-  }
+  text-underline-offset: 3px;
 
   &:hover {
-    color: $link-hover-color;
     text-decoration: underline;
-  }
-
-  .social-media-list &:hover {
-    text-decoration: none;
-
-    .username {
-      text-decoration: underline;
-    }
   }
 }
 
@@ -139,17 +143,11 @@ a {
  */
 blockquote {
   color: $brand-color;
-  border-left: 4px solid $border-color-01;
-  padding-left: $spacing-unit / 2;
-  @include relative-font-size(1.125);
-  font-style: italic;
+  border-left: 3px solid $link-base-color;
+  padding: 2px 0 2px 18px;
 
   > :last-child {
     margin-bottom: 0;
-  }
-
-  i, em {
-    font-style: normal;
   }
 }
 
@@ -161,34 +159,25 @@ blockquote {
 pre,
 code {
   font-family: $code-font-family;
-  font-size: 0.9375em;
-  border: 1px solid $border-color-01;
-  border-radius: 3px;
+  font-size: 0.875rem;
   background-color: $code-background-color;
 }
 
 code {
-  padding: 1px 5px;
+  padding: 2px 5px;
+  border-radius: 4px;
 }
 
 pre {
-  padding: 8px 12px;
+  padding: 14px 16px;
+  border: 1px solid $border-color-01;
+  border-radius: $radius;
+  line-height: 1.6;
   overflow-x: auto;
 
   > code {
-    border: 0;
-    padding-right: 0;
-    padding-left: 0;
-  }
-}
-
-.highlight {
-  border-radius: 3px;
-  background: $code-background-color;
-  @extend %vertical-rhythm;
-
-  .highlighter-rouge & {
-    background: $code-background-color;
+    padding: 0;
+    background-color: transparent;
   }
 }
 
@@ -198,15 +187,13 @@ pre {
  * Wrapper
  */
 .wrapper {
-  max-width: calc(#{$content-width} - (#{$spacing-unit}));
+  max-width: calc(#{$content-width} - (#{$spacing-unit} * 2));
   margin-right: auto;
   margin-left: auto;
-  padding-right: $spacing-unit / 2;
-  padding-left: $spacing-unit / 2;
-  @extend %clearfix;
+  padding-right: 20px;
+  padding-left: 20px;
 
   @media screen and (min-width: $on-large) {
-    max-width: calc(#{$content-width} - (#{$spacing-unit} * 2));
     padding-right: $spacing-unit;
     padding-left: $spacing-unit;
   }
@@ -215,34 +202,13 @@ pre {
 
 
 /**
- * Clearfix
- */
-%clearfix:after {
-  content: "";
-  display: table;
-  clear: both;
-}
-
-
-
-/**
  * Icons
  */
-
-.orange {
-  color: #f66a0a;
-}
-
-.grey {
-  color: #828282;
-}
-
 .svg-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   display: inline-block;
   fill: currentColor;
-  padding: 5px 3px 2px 5px;
   vertical-align: text-bottom;
 }
 
@@ -254,29 +220,20 @@ table {
   margin-bottom: $spacing-unit;
   width: 100%;
   text-align: $table-text-align;
-  color: $table-text-color;
   border-collapse: collapse;
-  border: 1px solid $table-border-color;
-  tr {
-    &:nth-child(even) {
-      background-color: $table-zebra-color;
-    }
-  }
+  font-size: 1rem;
+
   th, td {
-    padding: ($spacing-unit / 3) ($spacing-unit / 2);
+    padding: 10px 14px;
+    border-bottom: 1px solid $border-color-01;
   }
+
   th {
-    background-color: $table-header-bg-color;
-    border: 1px solid $table-header-border;
-  }
-  td {
-    border: 1px solid $table-border-color;
+    font-weight: 600;
   }
 
   @include media-query($on-laptop) {
     display: block;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-            -ms-overflow-style: -ms-autohiding-scrollbar;
   }
 }

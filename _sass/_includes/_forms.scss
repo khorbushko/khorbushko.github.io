@@ -1,0 +1,72 @@
+#fs-frm {
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: $small-font-size;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    border: 1px solid $border-color-03;
+    border-radius: $radius;
+    background-color: $background-color;
+    color: inherit;
+    font: inherit;
+
+    &::placeholder {
+      color: $brand-color;
+      opacity: 1;
+    }
+
+    &:focus {
+      border-color: $text-color;
+      outline: 1px solid $text-color;
+      outline-offset: 0;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input[type="submit"] {
+    padding: 10px 22px;
+    border: 0;
+    border-radius: $radius;
+    background-color: $text-color;
+    color: $background-color;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+#results-container {
+  margin: 0;
+  list-style: none;
+
+  li {
+    padding: 5px 0;
+    border-bottom: 1px solid $border-color-01;
+    font-size: 1rem;
+  }
+
+  a {
+    color: $text-color;
+  }
+}
