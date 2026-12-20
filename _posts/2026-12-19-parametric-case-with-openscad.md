@@ -557,6 +557,22 @@ So it serves two roles at once:
 * **Switchboard**: picks which object (or debug/fit-test view) gets rendered.
 * **Orientation/Layout**: applies print-bed flips (`body`, `lid`, `tray`) or `exploded` Z offsets (`exploded`) when needed.
 
+Putting all components together:
+
+<iframe
+  src="{{ site.baseurl }}/assets/posts/images/2026-12-19-parametric-case-with-openscad/EMG Enclosure 3D Preview.html"
+  title="EMG Enclosure 3D Preview"
+  width="100%"
+  height="760"
+  style="border: 1px solid #d4d4d4; border-radius: 8px; padding: 4px;"
+  loading="lazy">
+</iframe>
+
+<a href="{{ site.baseurl }}/assets/posts/images/2026-12-19-parametric-case-with-openscad/EMG Enclosure 3D Preview.html" target="_blank" rel="noopener">
+  Open interactive EMG Enclosure 3D Preview
+</a>
+
+
 ## Export and print
 
 For one part: select it in the Customizer, press **F6** to render and **F7** to save the STL.

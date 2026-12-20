@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMG Enclosure 3D Preview — Parametric OpenSCAD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    #viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 60%, #090e1a 100%);
+    }
+    #annLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ann-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 1.5px solid #0b1120;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+    .ann-card {
+      position: absolute;
+      transform: translate(10px, -50%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 6px;
+      padding: 3px 7px;
+      color: #f8fafc;
+      font-size: 11px;
+      line-height: 1.25;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    /* Custom thin scrollbar for sidebar */
+    .cad-scroll::-webkit-scrollbar { width: 6px; }
+    .cad-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .cad-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .cad-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="flex h-screen w-screen flex-col md:flex-row">
+  <!-- Compact Sidebar -->
+  <aside class="cad-scroll z-20 flex max-h-[42vh] w-full shrink-0 flex-col gap-3 overflow-y-auto border-b border-slate-700/80 bg-slate-900/95 p-3.5 text-slate-200 shadow-2xl md:h-full md:max-h-none md:w-80 md:border-b-0 md:border-r">
+    <div class="border-b border-slate-800 pb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="inline-block h-2 w-2 rounded-full bg-sky-400"></span>
+        <span class="mono text-[10px] font-semibold uppercase tracking-widest text-sky-400">OpenSCAD CAD Viewer</span>
+      </div>
+      <h1 class="mt-0.5 text-base font-extrabold tracking-tight text-white">Handheld EMG Enclosure</h1>
+      <p id="envelopeBadge" class="mono mt-1 text-[11px] text-slate-400"></p>
+    </div>
+
+    <!-- Variant Switcher -->
+    <div>
+      <div class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Enclosure Variant</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btnVarA" type="button" class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer">
+          Variant A · Slim
+        </button>
+        <button id="btnVarB" type="button" class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer">
+          Variant B · Compact
+        </button>
+      </div>
+    </div>
+
+    <!-- View Mode -->
+    <div>
+      <div class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">View Mode</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button data-mode="assembly" class="mode-btn rounded-lg border px-2 py-1.5 text-xs font-semibold transition cursor-pointer">Assembly</button>
+        <button data-mode="exploded" class="mode-btn rounded-lg border px-2 py-1.5 text-xs font-semibold transition cursor-pointer">Exploded</button>
+        <button data-mode="lid_open" class="mode-btn rounded-lg border px-2 py-1.5 text-xs font-semibold transition cursor-pointer">Lid Open</button>
+        <button data-mode="components" class="mode-btn rounded-lg border px-2 py-1.5 text-xs font-semibold transition cursor-pointer">Components</button>
+      </div>
+    </div>
+
+    <!-- Explode & Independent Tray Offset -->
+    <div class="space-y-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+      <div>
+        <div class="mb-1 flex items-center justify-between text-xs">
+          <label for="explodeSlider" class="font-semibold text-slate-200">Explode Factor</label>
+          <span id="explodeVal" class="mono text-[11px] font-semibold text-sky-400">0%</span>
+        </div>
+        <input id="explodeSlider" type="range" min="0" max="100" step="1" value="0" class="w-full cursor-pointer" />
+      </div>
+
+      <div class="border-t border-slate-800 pt-2.5">
+        <div class="mb-1 flex items-center justify-between text-xs">
+          <label for="traySlider" class="font-semibold text-teal-300">Tray Fine Z Offset</label>
+          <span id="trayVal" class="mono text-[11px] font-semibold text-teal-300">0.0 mm</span>
+        </div>
+        <input id="traySlider" type="range" min="-20" max="45" step="0.5" value="0" class="w-full cursor-pointer" />
+        <div class="mt-1 flex items-center justify-between">
+          <span class="mono text-[10px] text-slate-500">Independent layer control</span>
+          <button id="btnResetOffsets" type="button" class="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-sky-400 hover:text-white cursor-pointer">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display Toggles -->
+    <div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-xs">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Display Toggles</div>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Ghost / Wireframe Lid</span>
+        <input id="chkGhost" type="checkbox" class="h-4 w-4 cursor-pointer accent-sky-400" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Coordinate Axes (X/Y/Z)</span>
+        <input id="chkAxes" type="checkbox" checked class="h-4 w-4 cursor-pointer accent-sky-400" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>3D Name + Size Annotations</span>
+        <input id="chkAnn" type="checkbox" checked class="h-4 w-4 cursor-pointer accent-sky-400" />
+      </label>
+    </div>
+
+    <!-- Component Audit & Clearance Panel -->
+    <div>
+      <div class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Component Audit &amp; Z Datums (mm)</div>
+      <div id="auditDatums" class="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60 text-[11px]"></div>
+    </div>
+
+    <!-- Variant A Button Assembly Notes -->
+    <div class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-[11px] leading-relaxed text-amber-100/90">
+      <div class="mb-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">Variant A Button Assembly</div>
+      <p>Mounted to the <strong class="text-white">lid</strong> (rotated <span class="mono">90°</span> in Variant A, <span class="mono">0°</span> in B). Insert <span class="mono">button_cap</span> (<span class="mono">10×6×1</span> flange + <span class="mono">Ø6.0</span> stem) from the inside through the <span class="mono">Ø6.5</span> bore, then snap the <span class="mono">6×6×3.5</span> tactile switch down past the inner retaining rail hooks.</p>
+    </div>
+  </aside>
+
+  <!-- 3D Viewport -->
+  <main id="viewport" class="relative flex-1">
+    <div id="annLayer"></div>
+
+    <!-- Camera Presets (Top-Right / Bottom-Center responsive) -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-3">
+      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-900/90 p-1.5 shadow-xl backdrop-blur">
+        <span class="mono hidden px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:inline">Cam</span>
+        <button data-cam="top_side" class="cam-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer">Top-Side Iso</button>
+        <button data-cam="top" class="cam-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer">Top</button>
+        <button data-cam="usb" class="cam-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer">Front USB</button>
+        <button data-cam="side" class="cam-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer">Side</button>
+        <button data-cam="jack" class="cam-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer">Rear Jack</button>
+      </div>
+    </div>
+
+    <!-- Axis Legend Pill -->
+    <div class="pointer-events-none absolute right-3 top-3 z-10 rounded-lg border border-slate-700 bg-slate-900/85 px-2.5 py-1.5 mono text-[10px] text-slate-300 backdrop-blur">
+      <span class="text-rose-400">■ X</span> len &nbsp;
+      <span class="text-emerald-400">■ Y</span> width &nbsp;
+      <span class="text-sky-400">■ Z</span> height (mm)
+    </div>
+  </main>
+
+  <!-- Three.js & OrbitControls from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Parametric dimensions matching OpenSCAD source (mm)
+      const BASE = {
+        wall: 2.0,
+        floor_t: 2.0,
+        lid_t: 2.0,
+        inner_w: 39.0,
+        corner_r: 5.0,
+        fit: 0.3,
+        screws: true,
+        bat_l: 53.0,
+        bat_w: 30.0,
+        bat_h: 10.0,
+        bat_gap: 0.5,
+        lcd_l: 52.0,
+        lcd_w: 34.5,
+        lcd_h: 4.8,
+        usb_depth: 19.1,
+        shim_btn_depth: 11.8,
+        stack_h: 21.0,
+        window_l: 39.0,
+        window_w: 31.0,
+        window_shift: 3.0,
+        usb_w: 12.5,
+        usb_h: 7.5,
+        jack_w: 11.0,
+        jack_h: 12.0,
+        sensor_w: 37.6,
+        sensor_l: 35.9,
+        sensor_h: 15.0,
+        jack_up: 12.5,
+        ads_l: 27.7,
+        ads_w: 17.0,
+        ads_hole_span: 22.4,
+        ads_hole_edge: 3.0,
+        ads_peg_d: 1.9,
+        btn_size: 6.0,
+        btn_h: 5.0,
+        btn_stem_d: 6.0,
+        usb_gap: 2.2,
+        tray_t: 1.6,
+        lip_h: 2.5
+      };
+
+      function computeSpec(variant) {
+        const slim = variant === 'A';
+        const lcd_x = BASE.usb_gap;
+        const bay_x = slim ? lcd_x + BASE.lcd_l + 1.8 : 1.0;
+        const ads_x = bay_x + 0.5;
+        const inner_l = slim ? 123.5 : 105.9;
+        const sensor_x = inner_l - BASE.sensor_l - 0.5;
+        const tray_z = BASE.bat_h + BASE.bat_gap; // 10.5
+        const sensor_z = tray_z + BASE.tray_t; // 12.1
+        const inner_h = slim ? 31.0 : 48.6;
+        const outer_l = inner_l + 2 * BASE.wall; // 127.5 vs 109.9
+        const outer_w = BASE.inner_w + 2 * BASE.wall; // 43.0
+        const outer_h = inner_h + BASE.floor_t + BASE.lid_t; // 35.0 vs 52.6
+        const lcd_back_z = inner_h - 0.3 - BASE.lcd_h;
+        const usb_z = inner_h - 0.3 - BASE.usb_depth;
+        const shim_btn_z = inner_h - 0.3 - BASE.shim_btn_depth;
+        const jack_z = sensor_z + BASE.jack_up; // 24.6
+        const screw_x = ads_x + BASE.ads_w / 2;
+        const screw_y = BASE.inner_w / 2 - 1.9;
+        const btn_lid_pos = [slim ? ads_x + BASE.ads_w / 2 + 1 : inner_l - 5, 0];
+        const btn_turn = slim ? 90 : 0;
+        const snap_x = slim ? [18, 48, 92] : [14, 48];
+        const wx = lcd_x + BASE.lcd_l / 2 - BASE.window_shift;
+
+        return Object.assign({}, BASE, {
+          variant, slim, lcd_x, bay_x, ads_x, inner_l, sensor_x,
+          tray_z, sensor_z, inner_h, outer_l, outer_w, outer_h,
+          lcd_back_z, usb_z, shim_btn_z, jack_z,
+          screw_x, screw_y, btn_lid_pos, btn_turn, snap_x, wx
+        });
+      }
+
+      const state = {
+        variant: 'A',
+        mode: 'assembly',
+        explode: 0,
+        trayOffset: 0,
+        ghostLid: false,
+        axes: true,
+        annotations: true,
+        camPreset: 'top_side'
+      };
+
+      // Three.js scene setup (Z-up to match OpenSCAD)
+      const viewport = document.getElementById('viewport');
+      const annLayer = document.getElementById('annLayer');
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      viewport.insertBefore(renderer.domElement, annLayer);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+      camera.up.set(0, 0, 1);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.maxDistance = 520;
+      controls.minDistance = 30;
+
+      // Lighting
+      const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
+      hemi.position.set(0, 0, 200);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(160, -140, 220);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      rimLight.position.set(-120, 160, 100);
+      scene.add(rimLight);
+
+      // Subtle reference grid on Z = -2
+      const grid = new THREE.GridHelper(260, 26, 0x334155, 0x1e293b);
+      grid.rotation.x = Math.PI / 2;
+      grid.position.set(60, 0, -2.1);
+      scene.add(grid);
+
+      // Coordinate axes group
+      const axesGroup = new THREE.Group();
+      function makeAxisArrow(dir, len, color) {
+        return new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, color, 5.5, 3.0);
+      }
+      axesGroup.add(makeAxisArrow(new THREE.Vector3(1, 0, 0), 34, 0xf43f5e)); // X
+      axesGroup.add(makeAxisArrow(new THREE.Vector3(0, 1, 0), 28, 0x10b981)); // Y
+      axesGroup.add(makeAxisArrow(new THREE.Vector3(0, 0, 1), 28, 0x38bdf8)); // Z
+      scene.add(axesGroup);
+
+      const modelRoot = new THREE.Group();
+      scene.add(modelRoot);
+
+      let annotations = [];
+
+      // Geometry helpers
+      function roundedRectShape(x0, x1, y0, y1, r) {
+        const w = x1 - x0;
+        const h = y1 - y0;
+        const rad = Math.max(0.1, Math.min(r, w / 2 - 0.05, h / 2 - 0.05));
+        const sh = new THREE.Shape();
+        sh.moveTo(x0 + rad, y0);
+        sh.lineTo(x1 - rad, y0);
+        sh.quadraticCurveTo(x1, y0, x1, y0 + rad);
+        sh.lineTo(x1, y1 - rad);
+        sh.quadraticCurveTo(x1, y1, x1 - rad, y1);
+        sh.lineTo(x0 + rad, y1);
+        sh.quadraticCurveTo(x0, y1, x0, y1 - rad);
+        sh.lineTo(x0, y0 + rad);
+        sh.quadraticCurveTo(x0, y0, x0 + rad, y0);
+        return sh;
+      }
+
+      function sensor2DShape(s, grow) {
+        const g = grow || 0;
+        const r = 6.6 + g;
+        const l = s.sensor_l + g * 2;
+        const w = s.sensor_w + g * 2;
+        return roundedRectShape(-g, l - g, -w / 2, w / 2, Math.min(r, l / 2, w / 2));
+      }
+
+      function extrudeZ(shape, z0, z1, mat) {
+        const h = Math.max(0.05, z1 - z0);
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 20 });
+        geo.translate(0, 0, z0);
+        const m = new THREE.Mesh(geo, mat);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        return m;
+      }
+
+      function box(x0, x1, y0, y1, z0, z1, mat) {
+        const geo = new THREE.BoxGeometry(Math.max(0.05, x1 - x0), Math.max(0.05, y1 - y0), Math.max(0.05, z1 - z0));
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        return m;
+      }
+
+      // Part builders
+      function buildBody(s) {
+        const g = new THREE.Group();
+        const shellMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.15 });
+        const ribMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
+        const cutMat = new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.9 });
+
+        const outer = roundedRectShape(-s.wall, s.inner_l + s.wall, -s.outer_w / 2, s.outer_w / 2, s.corner_r);
+        const inner = roundedRectShape(0, s.inner_l, -s.inner_w / 2, s.inner_w / 2, Math.max(0.5, s.corner_r - s.wall));
+        outer.holes.push(inner);
+
+        g.add(extrudeZ(roundedRectShape(-s.wall, s.inner_l + s.wall, -s.outer_w / 2, s.outer_w / 2, s.corner_r), -s.floor_t, 0, shellMat));
+        g.add(extrudeZ(outer, 0, s.inner_h, shellMat));
+
+        // Internal LCD seats (mirrored)
+        const seats = s.slim ? [[0, 7], [s.lcd_x + s.lcd_l - 5, s.lcd_x + s.lcd_l + 1.5]] : [[0, 7], [24, 34]];
+        seats.forEach(function (pair) {
+          [-1, 1].forEach(function (sy) {
+            const y0 = sy > 0 ? s.lcd_w / 2 - 2.2 : -s.inner_w / 2;
+            const y1 = sy > 0 ? s.inner_w / 2 : -s.lcd_w / 2 + 2.2;
+            g.add(box(pair[0], pair[1], y0, y1, s.lcd_back_z - 1.4, s.lcd_back_z + 1.2, ribMat));
+          });
+        });
+
+        // Battery side ribs
+        const ribXs = [s.bay_x + (s.slim ? 1 : 8), s.inner_l - 8.6];
+        ribXs.forEach(function (rx) {
+          [-1, 1].forEach(function (sy) {
+            const y0 = sy > 0 ? s.bat_w / 2 + s.fit : -s.inner_w / 2;
+            const y1 = sy > 0 ? s.inner_w / 2 : -s.bat_w / 2 - s.fit;
+            g.add(box(rx, rx + 5, y0, y1, 0, s.tray_z, ribMat));
+          });
+        });
+
+        // Variant A screw bosses & pilot holes
+        if (s.slim && s.screws) {
+          [-1, 1].forEach(function (sy) {
+            const boss = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, s.inner_h - 0.2, 20), ribMat);
+            boss.rotation.x = Math.PI / 2;
+            boss.position.set(s.screw_x, sy * s.screw_y, (s.inner_h - 0.2) / 2);
+            g.add(boss);
+
+            const pilot = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 10, 14), cutMat);
+            pilot.rotation.x = Math.PI / 2;
+            pilot.position.set(s.screw_x, sy * s.screw_y, s.inner_h - 4);
+            g.add(pilot);
+          });
+        }
+
+        // Snap clip recesses
+        s.snap_x.forEach(function (sx) {
+          [-1, 1].forEach(function (sy) {
+            const clip = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 9, 12), cutMat);
+            clip.rotation.z = Math.PI / 2;
+            clip.position.set(sx, sy * (s.inner_w / 2), s.inner_h - 1.5);
+            g.add(clip);
+          });
+        });
+
+        // USB cutout, SHIM button slot, 3.5mm jack stadium slot
+        g.add(box(-s.wall - 0.6, 0.5, -s.usb_w / 2, s.usb_w / 2, s.usb_z - s.usb_h / 2, s.usb_z + s.usb_h / 2, cutMat));
+        g.add(box(-s.wall - 0.6, 0.5, -4, 4, s.shim_btn_z - 2, s.shim_btn_z + 2, cutMat));
+
+        const jackShape = roundedRectShape(-s.jack_h / 2, s.jack_h / 2, -s.jack_w / 2, s.jack_w / 2, s.jack_w / 2);
+        const jackGeo = new THREE.ExtrudeGeometry(jackShape, { depth: s.wall + 1.2, bevelEnabled: false });
+        jackGeo.rotateY(Math.PI / 2);
+        const jackCut = new THREE.Mesh(jackGeo, cutMat);
+        jackCut.position.set(s.inner_l - 0.4, 0, s.jack_z);
+        g.add(jackCut);
+
+        return g;
+      }
+
+      function buildTray(s) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.45, metalness: 0.08 });
+        const detailMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.55 });
+        const pegMat = new THREE.MeshStandardMaterial({ color: 0x99f6e4, roughness: 0.35 });
+
+        const trayShape = roundedRectShape(s.bay_x, s.inner_l - s.fit, -(s.inner_w - 2 * s.fit) / 2, (s.inner_w - 2 * s.fit) / 2, 2.5);
+        // Cutout pocket at bay front
+        trayShape.holes.push(roundedRectShape(s.bay_x + 1, s.bay_x + 6, -6.5, 6.5, 1.0));
+        if (!s.slim) {
+          trayShape.holes.push(roundedRectShape(23.5, 34.0, s.lcd_w / 2 - 2.5, s.inner_w / 2 - s.fit - 0.5, 0.5));
+          trayShape.holes.push(roundedRectShape(23.5, 34.0, -(s.inner_w / 2 - s.fit - 0.5), -(s.lcd_w / 2 - 2.5), 0.5));
+        }
+        g.add(extrudeZ(trayShape, s.tray_z, s.tray_z + s.tray_t, mat));
+
+        // ADS1115 alignment bosses, pegs, and front locating posts
+        [-1, 1].forEach(function (sy) {
+          const px = s.ads_x + s.ads_w - s.ads_hole_edge;
+          const py = sy * (s.ads_hole_span / 2);
+
+          const boss = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 2.5, 18), detailMat);
+          boss.rotation.x = Math.PI / 2;
+          boss.position.set(px, py, s.sensor_z + 1.25);
+          g.add(boss);
+
+          const peg = new THREE.Mesh(new THREE.CylinderGeometry(s.ads_peg_d / 2, s.ads_peg_d / 2, 5.0, 14), pegMat);
+          peg.rotation.x = Math.PI / 2;
+          peg.position.set(px, py, s.sensor_z + 2.5);
+          g.add(peg);
+
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 2.5, 16), detailMat);
+          post.rotation.x = Math.PI / 2;
+          post.position.set(s.ads_x + 2.5, py, s.sensor_z + 1.25);
+          g.add(post);
+        });
+
+        // Curved sensor perimeter collar
+        const collarOuter = sensor2DShape(s, s.fit + 0.7);
+        collarOuter.holes.push(sensor2DShape(s, s.fit));
+        const collar = extrudeZ(collarOuter, s.sensor_z, s.sensor_z + 4.0, detailMat);
+        collar.position.x = s.sensor_x;
+        g.add(collar);
+
+        return g;
+      }
+
+      function buildBattery(s) {
+        const g = new THREE.Group();
+        const pouchMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.55 });
+        const tabMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.65 });
+        const x0 = s.bay_x + 0.8;
+        const x1 = x0 + s.bat_l;
+        g.add(box(x0, x1, -s.bat_w / 2, s.bat_w / 2, 0.05, s.bat_h, pouchMat));
+        g.add(box(x0 - 4, x0, -5, -1, s.bat_h * 0.35, s.bat_h * 0.65, tabMat));
+        g.add(box(x0 - 4, x0, 1, 5, s.bat_h * 0.35, s.bat_h * 0.65, pouchMat));
+        return g;
+      }
+
+      function buildAds(s) {
+        const g = new THREE.Group();
+        const pcbMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 });
+        const icMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+        const pinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 });
+
+        g.add(box(s.ads_x, s.ads_x + s.ads_w, -s.ads_l / 2, s.ads_l / 2, s.sensor_z + 2.55, s.sensor_z + 4.15, pcbMat));
+        g.add(box(s.ads_x + 6, s.ads_x + 12, -4.5, 4.5, s.sensor_z + 4.15, s.sensor_z + 5.4, icMat));
+        [-1, 1].forEach(function (sy) {
+          const hole = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.0, 14), icMat);
+          hole.rotation.x = Math.PI / 2;
+          hole.position.set(s.ads_x + s.ads_w - s.ads_hole_edge, sy * s.ads_hole_span / 2, s.sensor_z + 3.4);
+          g.add(hole);
+        });
+        for (let i = -3; i <= 3; i++) {
+          g.add(box(s.ads_x + 1.8, s.ads_x + 4.0, i * 2.54 - 0.35, i * 2.54 + 0.35, s.sensor_z + 4.15, s.sensor_z + 7.2, pinMat));
+        }
+        return g;
+      }
+
+      function buildSensor(s) {
+        const g = new THREE.Group();
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42 });
+        const shieldMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.78 });
+        const hdrMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
+
+        const sub = new THREE.Group();
+        sub.position.set(s.sensor_x, 0, s.sensor_z + 0.05);
+        sub.add(extrudeZ(sensor2DShape(s, 0), 2.5, 4.1, redMat));
+        sub.add(extrudeZ(sensor2DShape(s, 0), 8.2, 9.8, redMat));
+
+        const posts = [[6.6, 0], [s.sensor_l - 6.6, s.sensor_w / 2 - 6.6], [s.sensor_l - 6.6, 6.6 - s.sensor_w / 2]];
+        posts.forEach(function (pt) {
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.1, 8.2, 20), shieldMat);
+          cyl.rotation.x = Math.PI / 2;
+          cyl.position.set(pt[0], pt[1], 4.1);
+          sub.add(cyl);
+        });
+        sub.add(box(s.sensor_l - 14, s.sensor_l, -3.5, 3.5, 9.8, s.sensor_h, hdrMat));
+        g.add(sub);
+
+        const jackBarrel = new THREE.Mesh(new THREE.CylinderGeometry(4.75, 4.75, 16, 24), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 }));
+        jackBarrel.rotation.z = Math.PI / 2;
+        jackBarrel.position.set(s.sensor_x + s.sensor_l + 8, 0, s.jack_z);
+        g.add(jackBarrel);
+        return g;
+      }
+
+      function buildStack(s) {
+        const g = new THREE.Group();
+        const top = s.inner_h - 0.3;
+        const px = s.lcd_x + 0.5;
+        g.add(box(s.lcd_x, s.lcd_x + s.lcd_l, -s.lcd_w / 2, s.lcd_w / 2, top - s.lcd_h, top - s.lcd_h + 1.6, new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })));
+        g.add(box(s.lcd_x + 1, s.lcd_x + 46, -s.lcd_w / 2 + 0.4, s.lcd_w / 2 - 0.4, top - s.lcd_h + 1.6, top, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.2 })));
+        [-1, 1].forEach(function (sy) {
+          g.add(box(px + 0.2, px + 50.8, sy * 8.89 - 1.25, sy * 8.89 + 1.25, top - 17.8, top - s.lcd_h, new THREE.MeshStandardMaterial({ color: 0x1e293b })));
+        });
+        g.add(box(px, px + 51, -10.5, 10.5, top - 17.8, top - 16.8, new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })));
+        g.add(box(px + 13, px + 21, -4.5, 4.5, top - 13.3, top - 7.5, new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })));
+        g.add(box(px - 1.3, px + 4.4, -4.2, 4.2, top - 20.5, top - 17.8, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })));
+        return g;
+      }
+
+      function buildPowerCap(s) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
+        g.position.set(1.05, 0, s.shim_btn_z);
+        g.add(box(-5.5, 5.5, -3, 3, -0.5, 0.5, mat));
+        g.add(box(-3.75, 3.75, -1.75, 1.75, -s.wall - 1.8, 0.5, mat));
+        return g;
+      }
+
+      function buildLid(s) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xdbeafe,
+          roughness: 0.4,
+          metalness: 0.1,
+          transparent: state.ghostLid,
+          opacity: state.ghostLid ? 0.22 : 0.96
+        });
+
+        const lidShape = roundedRectShape(-s.wall, s.inner_l + s.wall, -s.outer_w / 2, s.outer_w / 2, s.corner_r);
+        const wx0 = s.wx - s.window_l / 2;
+        const wx1 = s.wx + s.window_l / 2;
+        lidShape.holes.push(roundedRectShape(wx0, wx1, -s.window_w / 2, s.window_w / 2, 1.2));
+        const mesh = extrudeZ(lidShape, s.inner_h, s.inner_h + s.lid_t, mat);
+        g.add(mesh);
+
+        if (state.ghostLid) {
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(mesh.geometry),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+          );
+          g.add(edges);
+        }
+
+        // Beveled window frame trim
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.45 });
+        g.add(box(wx0 - 1.2, wx1 + 1.2, -s.window_w / 2 - 1.2, -s.window_w / 2, s.inner_h + s.lid_t - 0.5, s.inner_h + s.lid_t + 0.25, trimMat));
+        g.add(box(wx0 - 1.2, wx1 + 1.2, s.window_w / 2, s.window_w / 2 + 1.2, s.inner_h + s.lid_t - 0.5, s.inner_h + s.lid_t + 0.25, trimMat));
+
+        // Snap clip tabs & barbs
+        const tabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 });
+        s.snap_x.forEach(function (sx) {
+          [-1, 1].forEach(function (sy) {
+            const ty0 = sy > 0 ? s.inner_w / 2 - 1.35 : -s.inner_w / 2 + 0.15;
+            const ty1 = sy > 0 ? s.inner_w / 2 - 0.15 : -s.inner_w / 2 + 1.35;
+            g.add(box(sx - 6, sx + 6, ty0, ty1, s.inner_h - s.lip_h, s.inner_h + 0.05, tabMat));
+            const barb = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 8, 12), tabMat);
+            barb.rotation.z = Math.PI / 2;
+            barb.position.set(sx, sy * (s.inner_w / 2 - 0.15), s.inner_h - 1.5);
+            g.add(barb);
+          });
+        });
+
+        // Screw countersinks (Variant A)
+        if (s.slim && s.screws) {
+          const csMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+          [-1, 1].forEach(function (sy) {
+            const cs = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.3, s.lid_t + 0.4, 18), csMat);
+            cs.rotation.x = Math.PI / 2;
+            cs.position.set(s.screw_x, sy * s.screw_y, s.inner_h + s.lid_t / 2);
+            g.add(cs);
+          });
+        }
+
+        // Retaining rails with triangular hooks for 6x6 switch
+        const railG = new THREE.Group();
+        railG.position.set(s.btn_lid_pos[0], s.btn_lid_pos[1], s.inner_h);
+        railG.rotation.z = THREE.MathUtils.degToRad(s.btn_turn);
+        const railDepth = 1.2 + s.btn_h + 0.2;
+
+        const hookShape = new THREE.Shape();
+        hookShape.moveTo(0.1, 0.6);
+        hookShape.lineTo(-0.5, 0);
+        hookShape.lineTo(0.1, -1.1);
+        hookShape.closePath();
+
+        [-1, 1].forEach(function (side) {
+          railG.add(box(side * (s.btn_size / 2 + 0.15), side * (s.btn_size / 2 + 1.55), -5.2, 5.2, -railDepth - 1.2, 0, tabMat));
+          const hookGeo = new THREE.ExtrudeGeometry(hookShape, { depth: 3, bevelEnabled: false });
+          hookGeo.rotateX(-Math.PI / 2);
+          const hook = new THREE.Mesh(hookGeo, new THREE.MeshStandardMaterial({ color: 0x475569 }));
+          hook.scale.x = side;
+          hook.position.set(side * (s.btn_size / 2 + 0.15), -1.5, -railDepth);
+          railG.add(hook);
+        });
+        g.add(railG);
+
+        return g;
+      }
+
+      function buildButtonSubassembly(s) {
+        const g = new THREE.Group();
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xff8c00, roughness: 0.35 });
+        const swMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+        const bx = s.btn_lid_pos[0];
+        const by = s.btn_lid_pos[1];
+
+        // c_button (6x6x3.5 body + plunger) rotated by btn_turn
+        const swG = new THREE.Group();
+        swG.position.set(bx, by, s.inner_h);
+        swG.rotation.z = THREE.MathUtils.degToRad(s.btn_turn);
+        swG.add(box(-3, 3, -3, 3, -1.1 - s.btn_h, -1.1, swMat));
+        const plunger = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 2.0, 18), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        plunger.rotation.x = Math.PI / 2;
+        plunger.position.set(0, 0, -1.1 - s.btn_h - 0.9);
+        swG.add(plunger);
+        g.add(swG);
+
+        // button_cap (10x6x1 flange + Ø6 stem) at inner_h - 1.05
+        const capG = new THREE.Group();
+        capG.position.set(bx, by, s.inner_h - 1.05);
+        capG.rotation.z = THREE.MathUtils.degToRad(s.btn_turn + 90);
+        capG.add(box(-5, 5, -s.btn_size / 2, s.btn_size / 2, 0, 1, capMat));
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(s.btn_stem_d / 2, s.btn_stem_d / 2, s.lid_t + 2, 24), capMat);
+        stem.rotation.x = Math.PI / 2;
+        stem.position.set(0, 0, 1 + (s.lid_t + 2) / 2);
+        capG.add(stem);
+        g.add(capG);
+
+        return g;
+      }
+
+      function rebuild() {
+        while (modelRoot.children.length > 0) modelRoot.remove(modelRoot.children[0]);
+        annLayer.innerHTML = '';
+        annotations = [];
+
+        const s = computeSpec(state.variant);
+        const effExplode = state.mode === 'exploded' ? Math.max(state.explode, 50) : state.explode;
+        const e = effExplode / 100;
+
+        // Monotonic height-aware cumulative Z separation
+        const zBat = 0;
+        const zTray = e * 24 + state.trayOffset;
+        const zSensorAds = zTray + e * 28;
+        const zStack = zSensorAds + e * 38;
+        const zLid = (state.mode === 'lid_open' ? 46 : 0) + zStack + e * 50;
+
+        const body = buildBody(s);
+        const tray = buildTray(s);
+        const bat = buildBattery(s);
+        const ads = buildAds(s);
+        const sensor = buildSensor(s);
+        const stack = buildStack(s);
+        const powerCap = buildPowerCap(s);
+        const lid = buildLid(s);
+        const btn = buildButtonSubassembly(s);
+
+        const compOnly = state.mode === 'components';
+        if (!compOnly) {
+          modelRoot.add(body);
+          annotations.push({
+            pos: new THREE.Vector3(s.inner_l * 0.5, -s.outer_w / 2, -s.floor_t),
+            title: 'Body Shell',
+            size: s.outer_l.toFixed(1) + '×' + s.outer_w.toFixed(1) + '×' + s.outer_h.toFixed(1)
+          });
+        }
+
+        tray.position.z = zTray;
+        bat.position.z = zBat;
+        ads.position.z = zSensorAds;
+        sensor.position.z = zSensorAds;
+        stack.position.z = zStack;
+        powerCap.position.z = zStack;
+        modelRoot.add(tray, bat, ads, sensor, stack, powerCap);
+
+        annotations.push(
+          { pos: new THREE.Vector3(s.bay_x + 12, s.inner_w * 0.38, s.tray_z + s.tray_t + zTray), title: 'Removable Tray', size: 'z=' + (s.tray_z + zTray).toFixed(1) + ' mm' },
+          { pos: new THREE.Vector3(s.bay_x + s.bat_l * 0.5, 0, s.bat_h + zBat), title: 'Battery', size: s.bat_l + '×' + s.bat_w + '×' + s.bat_h },
+          { pos: new THREE.Vector3(s.ads_x + s.ads_w * 0.5, 0, s.sensor_z + 5.5 + zSensorAds), title: 'ADS1115', size: s.ads_l + '×' + s.ads_w },
+          { pos: new THREE.Vector3(s.sensor_x + s.sensor_l * 0.5, 0, s.sensor_z + s.sensor_h + zSensorAds), title: 'EMG Sensor', size: s.sensor_l + '×' + s.sensor_w + '×' + s.sensor_h },
+          { pos: new THREE.Vector3(s.lcd_x + s.lcd_l * 0.5, 0, s.inner_h - 0.3 + zStack), title: 'LCD + Pico Stack', size: s.lcd_l + '×' + s.lcd_w + ' (h=' + s.stack_h + ')' }
+        );
+
+        if (!compOnly) {
+          lid.position.z = zLid;
+          btn.position.z = zLid;
+          modelRoot.add(lid, btn);
+          annotations.push({
+            pos: new THREE.Vector3(s.btn_lid_pos[0], 0, s.inner_h + s.lid_t + 2.5 + zLid),
+            title: 'User Button + Cap',
+            size: 'rot ' + s.btn_turn + '° · Ø6 stem'
+          });
+        }
+
+        annotations.forEach(function (a) {
+          const dot = document.createElement('div');
+          dot.className = 'ann-dot';
+          const card = document.createElement('div');
+          card.className = 'ann-card';
+          card.innerHTML = '<div class="font-semibold text-white">' + a.title + '</div><div class="mono text-[10px] text-sky-300">' + a.size + '</div>';
+          annLayer.appendChild(dot);
+          annLayer.appendChild(card);
+          a.dot = dot;
+          a.card = card;
+        });
+
+        axesGroup.visible = state.axes;
+        annLayer.style.display = state.annotations ? 'block' : 'none';
+
+        document.getElementById('envelopeBadge').textContent =
+          'inner ' + s.inner_l.toFixed(1) + '×' + s.inner_w.toFixed(1) + '×' + s.inner_h.toFixed(1) +
+          ' · outer ' + s.outer_l.toFixed(1) + '×' + s.outer_w.toFixed(1) + '×' + s.outer_h.toFixed(1) + ' mm';
+
+        const datumRows = [
+          ['inner_h', s.inner_h.toFixed(1) + ' mm'],
+          ['lcd_back_z', s.lcd_back_z.toFixed(1) + ' mm'],
+          ['usb_z', s.usb_z.toFixed(1) + ' mm'],
+          ['shim_btn_z', s.shim_btn_z.toFixed(1) + ' mm'],
+          ['jack_z', s.jack_z.toFixed(1) + ' mm'],
+          ['tray_z', s.tray_z.toFixed(1) + ' mm'],
+          ['sensor_z', s.sensor_z.toFixed(1) + ' mm'],
+          ['btn_lid_pos', '[' + s.btn_lid_pos[0].toFixed(1) + ', 0] rot ' + s.btn_turn + '°']
+        ];
+        document.getElementById('auditDatums').innerHTML = datumRows.map(function (row) {
+          return '<div class="flex items-center justify-between px-2.5 py-1.5">' +
+            '<span class="mono text-slate-400">' + row[0] + '</span>' +
+            '<span class="mono font-semibold text-white">' + row[1] + '</span></div>';
+        }).join('');
+
+        syncUI();
+      }
+
+      function applyCamera(preset) {
+        state.camPreset = preset;
+        const s = computeSpec(state.variant);
+        const cx = s.inner_l * 0.5;
+        const cz = s.inner_h * 0.5;
+        const d = Math.max(s.inner_l, 100) * 1.4;
+        controls.target.set(cx, 0, cz);
+
+        if (preset === 'top_side') camera.position.set(cx + d * 0.42, -d * 0.65, cz + d * 1.05);
+        else if (preset === 'top') camera.position.set(cx, -0.01, cz + d * 1.45);
+        else if (preset === 'usb') camera.position.set(-d * 0.95, -d * 0.2, cz + 14);
+        else if (preset === 'side') camera.position.set(cx, -d * 1.35, cz + 8);
+        else if (preset === 'jack') camera.position.set(s.inner_l + d * 0.95, d * 0.2, cz + 14);
+
+        controls.update();
+        syncUI();
+      }
+
+      function syncUI() {
+        const a = document.getElementById('btnVarA');
+        const b = document.getElementById('btnVarB');
+        a.className = state.variant === 'A'
+          ? 'rounded-lg border border-sky-400 bg-sky-500/20 px-2.5 py-1.5 text-xs font-semibold text-sky-300 cursor-pointer'
+          : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500 cursor-pointer';
+        b.className = state.variant === 'B'
+          ? 'rounded-lg border border-sky-400 bg-sky-500/20 px-2.5 py-1.5 text-xs font-semibold text-sky-300 cursor-pointer'
+          : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500 cursor-pointer';
+
+        document.querySelectorAll('.mode-btn').forEach(function (btn) {
+          const active = btn.dataset.mode === state.mode;
+          btn.className = active
+            ? 'mode-btn rounded-lg border border-sky-400 bg-sky-500/20 px-2 py-1.5 text-xs font-semibold text-sky-300 cursor-pointer'
+            : 'mode-btn rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500 cursor-pointer';
+        });
+
+        document.querySelectorAll('.cam-btn').forEach(function (btn) {
+          const active = btn.dataset.cam === state.camPreset;
+          btn.className = active
+            ? 'cam-btn rounded-lg border border-sky-400 bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-300 cursor-pointer'
+            : 'cam-btn rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-500 cursor-pointer';
+        });
+
+        document.getElementById('explodeVal').textContent = state.explode + '%';
+        document.getElementById('trayVal').textContent = (state.trayOffset >= 0 ? '+' : '') + state.trayOffset.toFixed(1) + ' mm';
+      }
+
+      function resize() {
+        const w = viewport.clientWidth || 1;
+        const h = viewport.clientHeight || 1;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      const projVec = new THREE.Vector3();
+      function updateAnnotations() {
+        if (!state.annotations) return;
+        const w = viewport.clientWidth;
+        const h = viewport.clientHeight;
+        annotations.forEach(function (a) {
+          projVec.copy(a.pos).project(camera);
+          const visible = projVec.z >= -1 && projVec.z <= 1;
+          const x = (projVec.x * 0.5 + 0.5) * w;
+          const y = (-projVec.y * 0.5 + 0.5) * h;
+          a.dot.style.display = visible ? 'block' : 'none';
+          a.card.style.display = visible ? 'block' : 'none';
+          if (visible) {
+            a.dot.style.left = x + 'px';
+            a.dot.style.top = y + 'px';
+            a.card.style.left = x + 'px';
+            a.card.style.top = y + 'px';
+          }
+        });
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+        updateAnnotations();
+      }
+
+      // Wire events
+      document.getElementById('btnVarA').addEventListener('click', function () { state.variant = 'A'; rebuild(); applyCamera(state.camPreset); });
+      document.getElementById('btnVarB').addEventListener('click', function () { state.variant = 'B'; rebuild(); applyCamera(state.camPreset); });
+
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mode = btn.dataset.mode;
+          rebuild();
+        });
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyCamera(btn.dataset.cam); });
+      });
+
+      document.getElementById('explodeSlider').addEventListener('input', function (e) {
+        state.explode = Number(e.target.value);
+        rebuild();
+      });
+
+      document.getElementById('traySlider').addEventListener('input', function (e) {
+        state.trayOffset = Number(e.target.value);
+        rebuild();
+      });
+
+      document.getElementById('btnResetOffsets').addEventListener('click', function () {
+        state.explode = 0;
+        state.trayOffset = 0;
+        document.getElementById('explodeSlider').value = '0';
+        document.getElementById('traySlider').value = '0';
+        rebuild();
+      });
+
+      document.getElementById('chkGhost').addEventListener('change', function (e) { state.ghostLid = e.target.checked; rebuild(); });
+      document.getElementById('chkAxes').addEventListener('change', function (e) { state.axes = e.target.checked; rebuild(); });
+      document.getElementById('chkAnn').addEventListener('change', function (e) { state.annotations = e.target.checked; rebuild(); });
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('load', function () {
+        resize();
+        rebuild();
+        applyCamera('top_side');
+        animate();
+      });
+    })();
+  </script>
+</body>
+</html>
