@@ -1,9 +1,8 @@
 {% if site.donations.mono %}
   <form action="https://send.monobank.ua/jar/6k1uKWjVre" class="donation">
-       <button>
-        <input type="image" src="{{ root_url }}/assets/mono.webp" width=20 height=25/>
-        <br>
-        <span>{{ site.donations.mono.text | default: 'Donations' }}</span>
+    <button>
+      <img src="{{ '/assets/mono.webp' | relative_url }}" alt="">
+      <span>{{ site.donations.mono.text | default: 'Donations' }}</span>
     </button>
   </form>
 {% endif %}

@@ -4,37 +4,35 @@ title: About
 permalink: /about/
 ---
 
+<div class="about-intro">
+<img class="about-photo" src="{{ '/assets/author.jpg' | relative_url }}" alt="Kyryl Horbushko" width="200" height="200">
+<div markdown="1">
+I'm Kyryl, a software engineer with 10+ years of experience, focused mainly on iOS.
 
-<div style="text-aligh: left">
-<img src="{{site.baseurl}}/assets/author.svg" alt="preview_1" width="200" align="left" style="margin: 25px;" />
+I like coding and love it when development is done right. I'm always looking for opportunities to learn something new.
+
+Right now I'm serving in the Ukrainian army, defending my home.
+</div>
 </div>
 
-<br>
-I like coding, love it when development is done right. Always looking for new opportunities to learn something new and interesting. 
+## What I do
 
-I'm an expert in mobile application development mainly for the iOS platform. Has strong analytical and troubleshooting skills. Fluent with agile methodologies, full SDLC, software design principles, and approaches. Has a strong understanding of the best practices for technical architecture and clean code. A high analytical and curious mind, result-oriented, and nothing-is-impossible mindset. Keeps up with the latest technologies.
+- Native iOS development with Swift and Objective-C
+- Software architecture, design principles and clean code
+- The full development lifecycle, from analysis and estimation to release
 
-Sometimes codding is my passion, sometimes a hobby, and sometimes just a job. 
+## Beyond work
 
-Hope my notes can help someone.
-Enjoy your coding :]
+I'm a loving father and husband. I'm also a translator and tech editor at [fabulabook.com](https://fabulabook.com).
 
-<br>
-Also, I'm a translator and a tech editor at [fabulabook.com](https://fabulabook.com).
+Sometimes coding is my passion, sometimes a hobby, and sometimes just a job. I hope my notes help someone. Enjoy your coding :]
 
-I'm a loving father and a husband.
+{% include recommendations.html %}
 
-<br>
-Now, I'm serving in UA army, defending my home - Ukraine. Glory to Ukraine!
+## Get in touch
 
-<br>
-> If u have a question - drop me an [email](mailto:khorbushko@gmail.com). My cv is [here]({% link assets/resume/CV_Kyryl_Horbushko.pdf %})
-
-
-----
+I'm always open to interesting work proposals. Have one, or just a question? Drop me an [email](mailto:khorbushko@gmail.com) or take a look at my [CV]({% link assets/resume/CV_Kyryl_Horbushko.pdf %}).
 
 Glory to Ukraine! 🇺🇦
 
-<br>
-<br>
 {% include donation.html %}

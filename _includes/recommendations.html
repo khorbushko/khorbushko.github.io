@@ -1,0 +1,100 @@
+{%- if site.data.recommendations.size > 0 -%}
+{%- assign linkedin_url = site.minima.social_links.linkedin | prepend: "https://www.linkedin.com/in/" | append: "/details/recommendations/" -%}
+<h2>What people say</h2>
+<div class="recommendations" id="recommendations" role="region" aria-label="Recommendations" tabindex="0">
+  {%- for item in site.data.recommendations %}
+  <a class="recommendation" href="{{ linkedin_url }}" target="_blank" rel="noopener">
+    <span class="recommendation-text">{{ item.text | escape }}</span>
+    <span class="recommendation-name">{{ item.name | escape }}</span>
+    <span class="recommendation-role">{{ item.role | escape }}</span>
+    <span class="recommendation-role">{{ item.relation | escape }}</span>
+  </a>
+  {%- endfor %}
+</div>
+<script>
+  (function () {
+    var PIXELS_PER_SECOND = 30;
+    var RESUME_DELAY = 2000;
+
+    var container = document.getElementById('recommendations');
+    var cards = Array.from(container.children);
+    for (var i = cards.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var card = cards[i];
+      cards[i] = cards[j];
+      cards[j] = card;
+    }
+    cards.forEach(function (card) {
+      container.appendChild(card);
+    });
+
+    if (container.scrollWidth < container.clientWidth * 2) {
+      return;
+    }
+
+    var clones = cards.map(function (card) {
+      var clone = card.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.tabIndex = -1;
+      return container.appendChild(clone);
+    });
+
+    function wrap(value) {
+      var period = clones[0].offsetLeft - cards[0].offsetLeft;
+      if (value >= period + 1) return value - period;
+      if (value < 1) return value + period;
+      return value;
+    }
+
+    container.addEventListener('scroll', function () {
+      var wrapped = wrap(container.scrollLeft);
+      if (wrapped !== container.scrollLeft) {
+        container.scrollLeft = wrapped;
+      }
+    });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    var hovered = false;
+    var touching = false;
+    var resumeAt = 0;
+
+    container.addEventListener('pointerenter', function (event) {
+      hovered = event.pointerType === 'mouse';
+    });
+    container.addEventListener('pointerleave', function () {
+      hovered = false;
+    });
+    container.addEventListener('touchstart', function () {
+      touching = true;
+    }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (name) {
+      container.addEventListener(name, function () {
+        touching = false;
+        resumeAt = performance.now() + RESUME_DELAY;
+      });
+    });
+
+    // Tracked separately because some browsers round scrollLeft, which would swallow sub-pixel steps.
+    var position = container.scrollLeft;
+    var previous = performance.now();
+
+    function step(now) {
+      var elapsed = Math.min(now - previous, 100);
+      previous = now;
+      var paused = hovered || touching || now < resumeAt ||
+        container.matches(':focus-visible') || container.querySelector(':focus-visible');
+      if (paused) {
+        position = container.scrollLeft;
+      } else {
+        position = wrap(position + PIXELS_PER_SECOND * elapsed / 1000);
+        container.scrollLeft = position;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  })();
+</script>
+{%- endif -%}
