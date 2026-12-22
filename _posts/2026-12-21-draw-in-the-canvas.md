@@ -21,8 +21,8 @@ And here comes the question. SwiftUI already has `Circle`, `Rectangle`, `Path`, 
 Let's check it on a real task. This is what we want to get - badges without a single image file:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/badges.png">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/badges.png" alt="badges with patterns" width="450"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/badges.png">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/badges.png" alt="badges with patterns" width="450"/>
 </a>
 </div>
 <br>
@@ -114,8 +114,8 @@ Canvas { context, size in
 {% endhighlight %}
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/first.png">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/first.png" alt="first drawing with axes" width="300"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/first.png">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/first.png" alt="first drawing with axes" width="300"/>
 </a>
 </div>
 <br>
@@ -136,10 +136,17 @@ struct PatternPainter {
   // we will need it in step 7
   var seed = 0
 
-  var center: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
-  var radius: CGFloat { min(size.width, size.height) / 2 }
-  // Shading describes how to paint: a color, a gradient, an image
-  var shading: GraphicsContext.Shading { .color(color) }
+  var center: CGPoint {
+    CGPoint(x: size.width / 2, y: size.height / 2)
+  }
+
+  var radius: CGFloat {
+    min(size.width, size.height) / 2
+  }
+
+  var shading: GraphicsContext.Shading {
+    .color(color)
+  }
 
   // Path wants a rect, but it's easier to think about a center and a radius
   func dot(at point: CGPoint, radius: CGFloat) -> Path {
@@ -151,6 +158,8 @@ struct PatternPainter {
     ))
   }
 {% endhighlight %}
+
+> [`GraphicsContext.Shading`](https://developer.apple.com/documentation/swiftui/graphicscontext/shading) - describes how to fill or stroke a path. We use a plain `.color`, but it can also be a gradient or an image.
 
 All methods below are part of this type. And this is how we use it:
 
@@ -184,8 +193,8 @@ func halftone(_ context: inout GraphicsContext) {
 {% endhighlight %}
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/halftone.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/halftone.gif" alt="halftone" width="250"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/halftone.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/halftone.gif" alt="halftone" width="250"/>
 </a>
 </div>
 <br>
@@ -202,8 +211,8 @@ Why do we divide by `radius`? The distance in points depends on the size of the 
 The next one is a compass: 16 rays from the center. To draw a ray, we need to know where it ends. We know the angle and the length, but `Path` wants `x` and `y`. This is where `cos` and `sin` can help:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/circle.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/circle.gif" alt="sin and cos" width="250"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/circle.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/circle.gif" alt="sin and cos" width="250"/>
 </a>
 </div>
 <br>
@@ -244,8 +253,8 @@ func compass(_ context: inout GraphicsContext) {
 {% endhighlight %}
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/compass.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/compass.gif" alt="compass" width="250"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/compass.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/compass.gif" alt="compass" width="250"/>
 </a>
 </div>
 <br>
@@ -264,8 +273,8 @@ Straight lines are easy, but steam and drops need curves. A curve has a start, a
 On the picture below, control points are red:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/curves.png">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/curves.png" alt="curves and control points" width="400"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/curves.png">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/curves.png" alt="curves and control points" width="400"/>
 </a>
 </div>
 <br>
@@ -347,8 +356,8 @@ The first line looks useless, but it's the most important one. A transform chang
 The order of commands also matters. In both cases below, the numbers are the same:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/transform.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/transform.gif" alt="order of transforms" width="400"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/transform.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/transform.gif" alt="order of transforms" width="400"/>
 </a>
 </div>
 <br>
@@ -369,8 +378,8 @@ CGFloat.random(in: 0...size.width)
 I tried it, and at first it looked good. Then I changed the opacity:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/random.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/random.gif" alt="random beans jump on every redraw" width="250"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/random.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/random.gif" alt="random beans jump on every redraw" width="250"/>
 </a>
 </div>
 <br>
@@ -384,7 +393,7 @@ The beans are jumping! We change only the color, so why does it happen?
 
 What we need is a *random that can be repeated*. Sounds strange, but this is how most generators work: they take a start number - a **seed** - and calculate all the next numbers from it. The same seed gives the same sequence, always. If u played Minecraft, it's the same thing - one seed, one world.
 
-The system generator doesn't allow us to set a seed, so we need our own. The protocol `RandomNumberGenerator` wants only one method:
+The system generator doesn't allow us to set a seed, so we need our own. The protocol `RandomNumberGenerator` wants only one method. For the math inside I took [SplitMix64](https://prng.di.unimi.it/splitmix64.c) - a small and fast generator:
 
 {% highlight swift %}
 struct SeededGenerator: RandomNumberGenerator {
@@ -457,8 +466,8 @@ The first idea is, of course, `hashValue`. But Swift adds a random value to it o
 The result:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/seed.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-draw-in-the-canvas/seed.gif" alt="stable beans with a seed" width="250"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/seed.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-21-draw-in-the-canvas/seed.gif" alt="stable beans with a seed" width="250"/>
 </a>
 </div>
 <br>
@@ -550,7 +559,7 @@ And our badge uses both: `Canvas` for the pattern, shapes for everything else.
 
 And if we can draw a picture that fast, we can draw a new one for each frame. This is already an animation - and a topic for the next article.
 
-[download full source]({% link assets/posts/images/2026-12-22-draw-in-the-canvas/source/CanvasDemo.zip %})
+[download full source]({% link assets/posts/images/2026-12-21-draw-in-the-canvas/source/CanvasDemo.zip %})
 
 ## Related articles
 
@@ -564,6 +573,7 @@ And if we can draw a picture that fast, we can draw a new one for each frame. Th
 
 * [Canvas](https://developer.apple.com/documentation/swiftui/canvas)
 * [GraphicsContext](https://developer.apple.com/documentation/swiftui/graphicscontext)
+* [GraphicsContext.Shading](https://developer.apple.com/documentation/swiftui/graphicscontext/shading)
 * [Path](https://developer.apple.com/documentation/swiftui/path)
 * [RandomNumberGenerator](https://developer.apple.com/documentation/swift/randomnumbergenerator)
 * [SplitMix64](https://prng.di.unimi.it/splitmix64.c)
