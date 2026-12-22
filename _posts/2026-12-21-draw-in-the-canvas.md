@@ -557,12 +557,13 @@ And our badge uses both: `Canvas` for the pattern, shapes for everything else.
 
 `Canvas` is not a replacement for views, it's a tool for one job - to draw a lot, fast. A few simple things - a point on a circle, a copy of the context, a seed - and we have an endless number of patterns without a single image.
 
-And if we can draw a picture that fast, we can draw a new one for each frame. This is already an animation - and a topic for the next article.
+And if we can draw a picture that fast, we can draw a new one for each frame. This is already an animation - and a topic for [the next article]({% post_url 2026-12-22-achievement-animation %}).
 
 [download full source]({% link assets/posts/images/2026-12-21-draw-in-the-canvas/source/CanvasDemo.zip %})
 
 ## Related articles
 
+* [Achievement unlocked - celebration animation in SwiftUI]({% post_url 2026-12-22-achievement-animation %}) - the next part, where everything starts to move
 * [2D transformation in iOS]({% post_url 2020-12-08-affineTransformation %}) - what is inside of translate and rotate
 * [Visualise anything with SwiftUI Charts]({% post_url 2026-01-18-custom-indicator %}) - more angles and custom shapes
 * [Introduction into SwiftUI animations]({% post_url 2020-12-23-swiftUI-animation %})
