@@ -5,7 +5,7 @@ title: "Coffee that spills - liquid animation in SwiftUI"
 categories: article
 tags: [iOS, swift, SwiftUI, animation, SpriteKit, CoreMotion]
 excerpt_separator: <!--more-->
-comments_id: 129
+comments_id: 130
 
 author:
 - kyryl horbushko
