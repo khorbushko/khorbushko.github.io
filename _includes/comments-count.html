@@ -1,0 +1,60 @@
+<script>
+  (function () {
+    var API = 'https://api.github.com/repos/{{ site.utterances.repo }}/issues?state=all&sort=comments&direction=desc&per_page=100';
+    var CACHE_KEY = 'comment-counts';
+    var CACHE_LIFETIME = 10 * 60 * 1000;
+
+    // Storage access throws when the browser blocks site data.
+    function cached() {
+      try {
+        var entry = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+        return entry && Date.now() - entry.savedAt < CACHE_LIFETIME ? entry.counts : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function save(counts) {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), counts: counts }));
+      } catch (error) {}
+    }
+
+    // GitHub allows 60 anonymous requests per hour per IP, so counts are cached between pages.
+    function load() {
+      var counts = cached();
+      if (counts) return Promise.resolve(counts);
+
+      return fetch(API)
+        .then(function (response) {
+          if (!response.ok) throw new Error('GitHub API responded with ' + response.status);
+          return response.json();
+        })
+        .then(function (issues) {
+          var fresh = {};
+          issues.forEach(function (issue) {
+            if (issue.comments > 0) fresh[issue.number] = issue.comments;
+          });
+          save(fresh);
+          return fresh;
+        });
+    }
+
+    load()
+      .then(function (counts) {
+        document.querySelectorAll('.post-comments').forEach(function (link) {
+          var count = counts[link.dataset.issue];
+          if (!count) return;
+
+          var label = count + (count === 1 ? ' comment' : ' comments');
+          link.querySelector('span').textContent = count;
+          link.setAttribute('aria-label', label);
+          link.title = label;
+          link.hidden = false;
+        });
+      })
+      .catch(function (error) {
+        console.warn('Comment counts are unavailable:', error);
+      });
+  })();
+</script>

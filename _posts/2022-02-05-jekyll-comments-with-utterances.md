@@ -84,7 +84,7 @@ The great stuff, is that utterances provide a various options for the way how to
 I selected an option that use issue id because previously I already use this way and in addition, all my pages contain the id in the header:
 
 {% highlight yml %}
-comments_id: 69
+comments_id: 70
 {% endhighlight %}
 
 Previously, I already used Disqus and fetch comments API. In case I decided to return to prev approach, we can configure the HTML page (`comments-holder.html`) in a way, so we just update `_config.yml`, and comment system will be replaced:

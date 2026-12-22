@@ -221,6 +221,37 @@
   font-size: $small-font-size;
 }
 
+.post-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &,
+  &:visited {
+    color: $brand-color;
+  }
+
+  &:hover {
+    color: $link-base-color;
+    text-decoration: none;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
 .post-list-title {
   margin: 4px 0 6px;
   font-size: 1.375rem;

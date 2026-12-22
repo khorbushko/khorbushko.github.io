@@ -28,6 +28,12 @@ layout: default
         <span class="post-meta">
           <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: date_format }}</time>
           {%- for tag in post.tags limit:3 %} · {{ tag }}{% endfor -%}
+          {%- if site.comments.provider == "utterances" and post.comments_id %}
+          <a class="post-comments" href="{{ post.url | relative_url }}#comments" data-issue="{{ post.comments_id }}" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            <span></span>
+          </a>
+          {%- endif %}
         </span>
         <h2 class="post-list-title">
           <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
@@ -38,6 +44,10 @@ layout: default
       </li>
       {%- endfor -%}
     </ul>
+
+    {%- if site.comments.provider == "utterances" -%}
+      {%- include comments-count.html -%}
+    {%- endif -%}
 
     {% if site.paginate and paginator.total_pages > 1 %}
       <nav class="pager" aria-label="Pages">
