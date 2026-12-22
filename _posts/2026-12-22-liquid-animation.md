@@ -165,6 +165,20 @@ func top(ofLayer index: Int, at x: CGFloat, surface: LiquidSurface) -> CGFloat {
 
 > Why `tan`? It answers the question "I went 10 steps to the side along a slope with this angle, how much higher am I now?". `10 * tan(angle)` is the answer.
 
+<div style="text-align:center">
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-22-liquid-animation/tan.png">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-22-liquid-animation/tan.png" alt="10 steps to the side with the angle of 20 degrees give 3.6 up" width="400"/>
+</a>
+</div>
+<br>
+<br>
+
+Blue is the way to the side (`offset` in the code), orange is what we are looking for - the lift. On the left side `offset` is negative, so the lift is negative too, and the surface goes down.
+
+> If u want to refresh `sin`, `cos` and `tan`, there is a very simple explanation with pictures [here](https://www.mathsisfun.com/sine-cosine-tangent.html). And [here](https://www.mathsisfun.com/algebra/trig-inverse-sin-cos-tan.html) is the way back: `arctan` (`atan` in code) takes the sides and returns the angle. We will need it in step 7.
+
+> In code, `tan` expects radians, not degrees: `10 * tan(20 * .pi / 180)`.
+
 What goes up on one side goes down by the same amount on the other, so the amount of coffee stays the same.
 
 Then connect the points, add everything below them, and cut the result with the shape of the mug:
@@ -413,7 +427,7 @@ init(gravityX: Double, gravityY: Double, shake: Double) {
   let strength = (gravityX * gravityX + gravityY * gravityY).squareRoot()
   // Gravity has no direction along the screen when the phone lies flat.
   let weight = min(max((strength - 0.2) / 0.3, 0), 1)
-  // atan2 turns a direction into an angle
+  // atan2 turns a direction into an angle, it's the arctan from step 2
   self.init(angle: atan2(gravityX, -gravityY) * weight, shake: shake)
 }
 {% endhighlight %}
@@ -557,6 +571,8 @@ And now we have all 3 ways to animate:
 
 ## Resources
 
+* [Sine, Cosine, Tangent](https://www.mathsisfun.com/sine-cosine-tangent.html)
+* [Inverse Sine, Cosine, Tangent](https://www.mathsisfun.com/algebra/trig-inverse-sin-cos-tan.html)
 * [SpriteView](https://developer.apple.com/documentation/spritekit/spriteview)
 * [SKScene](https://developer.apple.com/documentation/spritekit/skscene)
 * [SKShapeNode](https://developer.apple.com/documentation/spritekit/skshapenode)
