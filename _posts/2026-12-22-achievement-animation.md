@@ -605,6 +605,7 @@ And the main idea to remember: a few elements - animate the state, a lot of elem
 ## Related articles
 
 * [Draw in the canvas - do we really need this?]({% post_url 2026-12-21-draw-in-the-canvas %}) - how the badges are made, start here
+* [Coffee that spills - liquid animation in SwiftUI]({% post_url 2026-12-22-liquid-animation %}) - the third way to animate, by simulation
 * [Introduction into SwiftUI animations]({% post_url 2020-12-23-swiftUI-animation %}) - implicit and explicit animations, transitions
 * [100 + 1]({% post_url 2021-10-10-real-world-animation %}) - particles with `CAEmitterLayer`
 * [Onboarding animation]({% post_url 2021-10-24-onboarding-animation %}) - page indicator with progress
