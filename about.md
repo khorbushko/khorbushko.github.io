@@ -23,7 +23,7 @@ Right now I'm serving in the Ukrainian army, defending my home.
 
 ## Beyond work
 
-I'm a loving father and husband. I'm also a translator and tech editor at [fabulabook.com](https://fabulabook.com).
+I'm a loving father and husband. I'm also a translator and tech editor at [Fabula](https://fabulabook.com) and [ArtHuss](https://www.arthuss.com.ua).
 
 Sometimes coding is my passion, sometimes a hobby, and sometimes just a job. I hope my notes help someone. Enjoy your coding :]
 
@@ -32,6 +32,8 @@ Sometimes coding is my passion, sometimes a hobby, and sometimes just a job. I h
 ## Get in touch
 
 I'm always open to interesting work proposals. Have one, or just a question? Drop me an [email](mailto:khorbushko@gmail.com) or take a look at my [CV]({% link assets/resume/CV_Kyryl_Horbushko.pdf %}).
+
+<a href="https://stackoverflow.com/users/2012219/hbk"><img src="https://stackoverflow.com/users/flair/2012219.png" width="208" height="58" alt="Stack Overflow profile for hbk" title="Stack Overflow profile for hbk"></a>
 
 Glory to Ukraine! 🇺🇦
 
