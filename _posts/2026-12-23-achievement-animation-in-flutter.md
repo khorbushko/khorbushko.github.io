@@ -19,8 +19,8 @@ In the [previous article]({% post_url 2026-12-22-achievement-animation %}) we ce
 This is how it looks:
 
 <div style="text-align:center">
-<a href="{{site.baseurl}}/assets/posts/images/2026-12-23-achievement-animation-in-flutter/banner.gif">
-<img src="{{site.baseurl}}/assets/posts/images/2026-12-23-achievement-animation-in-flutter/banner.gif" alt="achievement banner" width="360"/>
+<a href="{{site.baseurl}}/assets/posts/images/2026-12-23-achievement-animation-in-flutter/unlocked.gif">
+<img src="{{site.baseurl}}/assets/posts/images/2026-12-23-achievement-animation-in-flutter/unlocked.gif" alt="achievement unlocked" width="360"/>
 </a>
 </div>
 <br>
