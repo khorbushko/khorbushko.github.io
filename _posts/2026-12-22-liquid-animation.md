@@ -568,6 +568,7 @@ And now we have all 3 ways to animate:
 * [100 + 1]({% post_url 2021-10-10-real-world-animation %}) - particles with `CAEmitterLayer`
 * [2D transformation in iOS]({% post_url 2020-12-08-affineTransformation %}) - math behind translate, rotate and scale
 * [Coffee Mania]({% post_url 2023-12-01-coffee-mania %}) - the app where this coffee lives
+{% assign next_part = site.posts | where: "slug", "liquid-waves-and-pour" | first %}{% if next_part %}* [{{ next_part.title }}]({{ next_part.url }}) - the next part: waves that never stop, and pouring{% endif %}
 
 ## Resources
 
