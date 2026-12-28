@@ -5,7 +5,7 @@ title: "All the @attributes in Swift - Part 1: the language"
 categories: article
 tags: [swift, attributes, compiler, Concurrency]
 excerpt_separator: <!--more-->
-comments_id: 133
+comments_id: 132
 
 author:
 - kyryl horbushko
