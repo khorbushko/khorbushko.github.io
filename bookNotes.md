@@ -15,6 +15,8 @@ I would like to keep here small notes/quotes from books, that may be usefull or 
 
 <div class="book-grid">
 
+<a href="https://www.amazon.co.uk/dp/0137464401"><img src="{{site.baseurl}}/assets/books/codeThatFitsInYourHead/cover.jpg" alt="Code That Fits in Your Head: Heuristics for Software Engineering by Mark Seemann"></a>
+
 <a href="https://www.informit.com/store/vi-improved-vim-9780735710016"><img src="{{site.baseurl}}/assets/books/vim/cover.jpg" alt="Vi IMproved - Vim by Steve Oualline"></a>
 
 <a href="https://deitel.com/c-plus-plus-how-to-program-an-objects-natural-approach-11-e/"><img src="{{site.baseurl}}/assets/books/c++deitel/cover.jpg" alt="C++ How to Program: An Objects-Natural Approach, 11/e"></a>
