@@ -69,4 +69,6 @@ In Coffee Mania, the cutting-edge Concurrency framework orchestrates a seamless 
 
 [Download Coffee Mania](https://apps.apple.com/us/app/coffee-mania/id6472343410) now and let the symphony of precision, productivity, and perfect brews elevate your coding experience. Embrace the harmony of code and caffeine, and may your development journey be as rich and fulfilling as your favorite cup of coffee.
 
+{% assign sync_post = site.posts | where: "slug", "sync-iphone-and-watch" | first %}{% if sync_post %}Later I wrote about how the iPhone and the Apple Watch talk to each other: [{{ sync_post.title }}]({{ sync_post.url }}){% endif %}
+
 > written with chatGPT
